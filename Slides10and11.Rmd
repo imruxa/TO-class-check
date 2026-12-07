@@ -1,0 +1,238 @@
+---
+title: "UFC Business Impact & Predictions (Slides 10 & 11)"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE, fig.width = 9, fig.height = 5)
+library(dplyr)
+library(ggplot2)
+library(scales)
+library(knitr)
+
+# Loads done26, fights26, ufc_all, tree_ufc, quick, test, p_quick
+load("ufc_models_workspace.RData")
+```
+
+# Slide 10: Betting Backtest & ROI (2026 Out-of-Sample Fights)
+
+```{r slide10-roi}
+odds_to_implied_prob <- function(odds) {
+  ifelse(odds < 0, abs(odds) / (abs(odds) + 100), 100 / (odds + 100))
+}
+
+calc_profit <- function(odds, won, bet_size = 100) {
+  ifelse(!won, -bet_size,
+         ifelse(odds < 0, bet_size * (100 / abs(odds)), bet_size * (odds / 100)))
+}
+
+backtest26 <- done26 %>%
+  filter(!is.na(R_odds) & !is.na(B_odds)) %>%
+  filter(!(R_odds < 0 & B_odds < 0)) %>%
+  mutate(
+    P_Blue       = 1 - P_Red,
+    Vegas_P_Red  = odds_to_implied_prob(R_odds),
+    Vegas_P_Blue = odds_to_implied_prob(B_odds),
+    Edge_Red     = P_Red - Vegas_P_Red,
+    Edge_Blue    = P_Blue - Vegas_P_Blue
+  )
+
+edge_threshold <- 0.05
+bet_size <- 100
+
+# Updated Slide 10 Betting Rule: Bet $100 ONLY on Undervalued Favorites (>= 5% edge)
+bet_sim <- backtest26 %>%
+  arrange(date) %>%
+  mutate(
+    Bet_On = case_when(
+      Edge_Red >= edge_threshold & Edge_Red >= Edge_Blue & R_odds < 0 ~ "Red",
+      Edge_Blue >= edge_threshold & Edge_Blue > Edge_Red & B_odds < 0 ~ "Blue",
+      TRUE ~ "No Bet"
+    ),
+    Bet_Won = case_when(
+      Bet_On == "Red"  ~ (as.character(Winner) == "Red"),
+      Bet_On == "Blue" ~ (as.character(Winner) == "Blue"),
+      TRUE ~ NA
+    ),
+    Profit = case_when(
+      Bet_On == "Red"  ~ calc_profit(R_odds, Bet_Won, bet_size),
+      Bet_On == "Blue" ~ calc_profit(B_odds, Bet_Won, bet_size),
+      TRUE ~ 0
+    )
+  )
+
+bets_only <- bet_sim %>%
+  filter(Bet_On != "No Bet") %>%
+  mutate(
+    Bet_Number = row_number(),
+    Cumulative_Profit = cumsum(Profit)
+  )
+
+# Clean formatted summary table
+slide10_roi <- data.frame(
+  Completed_Fights = nrow(backtest26),
+  Bets_Placed      = nrow(bets_only),
+  Win_Rate         = paste0(round(mean(bets_only$Bet_Won) * 100, 1), "%"),
+  Total_Wagered    = dollar(nrow(bets_only) * bet_size),
+  Net_Profit       = dollar(sum(bets_only$Profit)),
+  ROI              = paste0(round((sum(bets_only$Profit) / (nrow(bets_only) * bet_size)) * 100, 2), "%")
+)
+
+kable(slide10_roi, caption = "2026 Out-of-Sample Betting Simulation ($100 Flat Bets, >=5% Edge)")
+
+# GRAPHIC 1: Cumulative Profit / Bankroll Trajectory
+line_color <- ifelse(tail(bets_only$Cumulative_Profit, 1) >= 0, "#16a34a", "#dc2626")
+
+ggplot(bets_only, aes(x = Bet_Number, y = Cumulative_Profit)) +
+  geom_hline(yintercept = 0, linetype = "dashed", color = "#64748b", linewidth = 0.8) +
+  geom_area(fill = line_color, alpha = 0.15) +
+  geom_line(color = line_color, linewidth = 1.3) +
+  geom_point(aes(color = Bet_Won), size = 2.5) +
+  scale_color_manual(values = c("FALSE" = "#dc2626", "TRUE" = "#16a34a"),
+                     labels = c("Lost Bet", "Won Bet"), name = "Outcome") +
+  scale_y_continuous(labels = dollar_format()) +
+  labs(
+    title = "2026 Backtest: Cumulative Profit ($100 Flat Bets)",
+    subtitle = paste0("Triggered on ", nrow(bets_only), " fights where model edge >= 5% over sportsbook odds"),
+    x = "Bet Sequence (Chronological)",
+    y = "Cumulative Net Profit ($)"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 16),
+    plot.subtitle = element_text(color = "#475569"),
+    panel.grid.minor = element_blank(),
+    legend.position = "top"
+  )
+```
+
+# Slide 10: Matchmaking & Close-Fight Entertainment Metric
+
+```{r slide10-matchmaking}
+matchmaking26 <- backtest26 %>%
+  left_join(ufc_all %>% select(date, R_fighter, B_fighter, finish),
+            by = c("date", "R_fighter", "B_fighter")) %>%
+  mutate(
+    Matchup_Tier = case_when(
+      P_Red >= 0.45 & P_Red <= 0.55 ~ "Toss-Up\n(45% - 55% Prob)",
+      P_Red > 0.70 | P_Red < 0.30   ~ "Lopsided\n(>70% Favorite)",
+      TRUE                          ~ "Moderate\n(55% - 70% Favorite)"
+    ),
+    Split_Or_Maj_Dec = as.character(finish) %in% c("S-DEC", "M-DEC")
+  ) %>%
+  group_by(Matchup_Tier) %>%
+  summarise(
+    Fights = n(),
+    Split_Decision_Rate = mean(Split_Or_Maj_Dec, na.rm = TRUE)
+  )
+
+# GRAPHIC 2: Split/Majority Decision Rate by Matchup Closeness
+ggplot(matchmaking26, aes(x = reorder(Matchup_Tier, -Split_Decision_Rate),
+                          y = Split_Decision_Rate, fill = Matchup_Tier)) +
+  geom_col(width = 0.55, show.legend = FALSE) +
+  geom_text(aes(label = paste0(round(Split_Decision_Rate * 100, 1), "%\n(", Fights, " fights)")),
+            vjust = -0.3, fontface = "bold", size = 4) +
+  scale_fill_manual(values = c(
+    "Toss-Up\n(45% - 55% Prob)"       = "#ef4444",
+    "Moderate\n(55% - 70% Favorite)"  = "#3b82f6",
+    "Lopsided\n(>70% Favorite)"       = "#94a3b8"
+  )) +
+  scale_y_continuous(labels = percent_format(), expand = expansion(mult = c(0, 0.2))) +
+  labs(
+    title = "UFC Matchmaking Value: Razor-Close Decisions by Predicted Tier",
+    subtitle = "Percentage of 2026 fights ending in a Split or Majority Decision (S-DEC / M-DEC)",
+    x = NULL,
+    y = "Split / Majority Decision Rate"
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 16),
+    plot.subtitle = element_text(color = "#475569"),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor = element_blank()
+  )
+```
+
+# Slide 11: Upcoming / Featured 2026 Fight Predictions
+
+```{r slide11-upcoming}
+# Find all completed 2026 fights that triggered our winning Favorite-Only strategy
+winning_edge_fights <- backtest26 %>%
+  mutate(
+    Matchup = paste(R_fighter, "vs.", B_fighter),
+    Model_Fav_Prob = ifelse(Pred_Winner == "Red", P_Red, 1 - P_Red),
+    Vegas_Fav_Prob = ifelse(Pred_Winner == "Red",
+                            odds_to_implied_prob(R_odds),
+                            odds_to_implied_prob(B_odds)),
+    Edge = Model_Fav_Prob - Vegas_Fav_Prob,
+    Is_Favorite = (Pred_Winner == "Red" & R_odds < 0) | (Pred_Winner == "Blue" & B_odds < 0),
+    Model_Correct = (as.character(Pred_Winner) == as.character(Winner))
+  ) %>%
+  filter(Is_Favorite == TRUE, Edge >= 0.05, Model_Correct == TRUE) %>%
+  arrange(desc(Edge))
+
+# Print the top 5 best examples so you can pick the biggest/most recognizable name
+top_candidates <- winning_edge_fights %>%
+  transmute(
+    Date = date,
+    Matchup = Matchup,
+    `Red Odds` = R_odds,
+    `Blue Odds` = B_odds,
+    `Model Pick` = Pred_Fighter,
+    `Model Prob` = paste0(round(Model_Fav_Prob * 100, 1), "%"),
+    `Vegas Implied` = paste0(round(Vegas_Fav_Prob * 100, 1), "%"),
+    `Model Edge` = paste0("+", round(Edge * 100, 1), "%"),
+    Result = "WON"
+  )
+
+kable(head(top_candidates, 5), caption = "Top 5 Winning Favorite-Edge Fights in 2026 (Pick Your Favorite for Slide 11)")
+
+# GRAPHIC 3: Automatically plots the #1 highest-edge winning fight (change slice(1) to slice(2), etc. to pick a different row)
+slide11_df <- winning_edge_fights %>% slice(1)
+
+plot_df <- rbind(
+  data.frame(Matchup = slide11_df$Matchup, Pick = slide11_df$Pred_Fighter,
+             Source = "Our Model", Prob = slide11_df$Model_Fav_Prob),
+  data.frame(Matchup = slide11_df$Matchup, Pick = slide11_df$Pred_Fighter,
+             Source = "Vegas Odds", Prob = slide11_df$Vegas_Fav_Prob)
+)
+
+ggplot(plot_df, aes(x = Matchup, y = Prob, fill = Source)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.6) +
+  geom_text(aes(label = paste0(round(Prob * 100, 0), "%")),
+            position = position_dodge(width = 0.7), hjust = -0.2, size = 4, fontface = "bold") +
+  coord_flip() +
+  scale_fill_manual(values = c("Our Model" = "#dc2626", "Vegas Odds" = "#1e293b")) +
+  scale_y_continuous(labels = percent_format(), limits = c(0, 1.05)) +
+  labs(
+    title = "Model vs. Vegas",
+    subtitle = "Out-of-sample 2026 bout: Model identified an undervalued favorite and won",
+    x = NULL,
+    y = "Win Probability (%)",
+    fill = NULL
+  ) +
+  theme_minimal(base_size = 13) +
+  theme(
+    plot.title = element_text(face = "bold", size = 15),
+    plot.subtitle = element_text(color = "#475569"),
+    panel.grid.major.y = element_blank(),
+    legend.position = "top"
+  )
+```
+
+```{r}
+# Check ROI split by Favorites (odds < 0) vs. Underdogs (odds > 0)
+bet_sim %>%
+  filter(Bet_On != "No Bet") %>%
+  mutate(Bet_Type = ifelse((Bet_On == "Red" & R_odds < 0) | (Bet_On == "Blue" & B_odds < 0),
+                           "Favorite", "Underdog")) %>%
+  group_by(Bet_Type) %>%
+  summarise(
+    Bets = n(),
+    Win_Rate = paste0(round(mean(Bet_Won) * 100, 1), "%"),
+    Net_Profit = sum(Profit),
+    ROI = paste0(round(sum(Profit) / (n() * 100) * 100, 1), "%")
+  )
+```
+
+

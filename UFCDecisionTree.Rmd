@@ -308,3 +308,10 @@ if (nrow(done26) > 0) {
 Tested on 115 fights from early 2026 that it had never seen, the tree reached 70.4% accuracy and an AUC of 0.744. That’s well above the 55.7% from always picking the Red corner, but below the 74.8% accuracy and 0.827 AUC from simply picking the betting favorite. The odds rules held up: the tree was 75–76% accurate on fights decided by them. The striking-accuracy rule did not. The 13 accurate-striking Red underdogs won only 4 times (31%), so their 55% win rate in 2025 was most likely noise rather than a lasting edge, and something that we should solely focus on when choosing which fighter might have an edge. For bettors, these pre-fight statistics did not add value beyond what the betting odds already reflect. For matchmakers and fighter representatives, the odds are the best single summary of who is likely to win, but the 25% of fights where the favorite loses are where better data could still help.
 
 This analysis has a few limitations. The model learned from only one year of fights, and the 2026 test covers just two months. The tree has only two levels, and its only non-odds rule covered a small share of fights. A few odds entries also look wrong (for example, both fighters listed as favorites), so cleaning the odds data would help. Next steps are to train on several seasons, use features that measure the gap between the two fighters (Red minus Blue) instead of Red’s stats alone, try deeper trees tuned with cross-validation, and compare against the logistic regression in Section 5. Together these would show whether fighter statistics can consistently beat the betting market, which is the core of the business question.
+
+```{r}
+save(done26, fights26, ufc_all, tree_ufc, quick, test, p_quick,
+     file = "ufc_models_workspace.RData")
+```
+
+
