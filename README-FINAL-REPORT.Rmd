@@ -27,7 +27,7 @@ knitr::opts_chunk$set(echo = TRUE)
 - how and why we reformatted certain columns.
 
 ## Preliminary Models
-- decribing the purpose of these
+- describing the purpose of these
 
 ### Logistic Regression
 - parameters + most important factors
@@ -57,7 +57,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ### Evaluating the Success
 
 ## Applying the Model
-- show that just applying the model doesnt work, odds column caputes lot of info, etc.
+- show that just applying the model doesnt work, odds column capures lot of info, etc.
 
 ### Betting Strategy
 - erfe
