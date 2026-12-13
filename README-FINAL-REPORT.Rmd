@@ -33,7 +33,7 @@ From our preliminary analysis, we noticed that 59% of all fights were won by the
 
 ### Data Cleaning
 
-We started by removing variables that had nothing to do with predicting which fighter would win. These included things like the fight date, fight location, and whether the arena was empty, among others. There were also many variables which are unknown until the fights end, such as match time, 
+We started by removing variables that had nothing to do with predicting which fighter would win. These included things like the fight date, fight location, and whether the arena was empty, among others. There were also many variables which are unknown until the fights end, such as match length. Because we want to train our model to predict winners *before* the fights begin, we removed these variables. Lastly, there were some variables that were redundant in the data, such the height difference between fighters. In this example, the exact same information would be conveyed to the model via the individual fighters' height columns. We deleted the redundant column in these instances.
 
 - what we removed and why.
 - how and why we reformatted certain columns.
