@@ -1,0 +1,70 @@
+---
+title: "README-FINALREPORT"
+author: "Aayush Sule"
+date: "2026-12-13"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+# UFC Prediction Model Project
+
+## Introduction
+(the goal, why we're going this, other potential uses)
+
+## Preparation
+
+### Data description
+- time frame, what types of statistics, etc.
+
+### Preliminary Insights
+- Red winning more, why that is
+
+### Data Cleaning
+- what we removed and why.
+- how and why we reformatted certain columns.
+
+## Preliminary Models
+- decribing the purpose of these
+
+### Logistic Regression
+- parameters + most important factors
+
+### KNN
+- parameters
+
+### ANN
+- parameters, how many layers
+
+### SVM
+- what kernel? vanilladot?
+
+### Decision Tree
+- parameters
+
+### Random Forest
+- parameters + most important 
+
+### The things we exported
+- how we exported everything
+
+## 2nd Level Model
+
+### Constructing the Model
+
+### Evaluating the Success
+
+## Applying the Model
+- show that just applying the model doesnt work, odds column caputes lot of info, etc.
+
+### Betting Strategy
+- erfe
+
+### Results
+- how much we make, etc.
+
+## Conclusion
+- learnings
+- ethics?

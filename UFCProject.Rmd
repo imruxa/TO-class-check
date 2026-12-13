@@ -20,6 +20,8 @@ knitr::opts_chunk$set(echo = TRUE)
 ```{r}
 ufc_model <- read.csv("ufc-master.csv")
 
+summary(ufc_model)
+
 # Deleting columns
 ufc_model$date <- NULL
 ufc_model$location <- NULL
