@@ -45,8 +45,6 @@ ufc_model$sig_str_dif <- NULL
 ufc_model$avg_sub_att_dif <- NULL
 ufc_model$avg_td_dif <- NULL
 ufc_model$empty_arena <- NULL
-ufc_model$R_Women.s.Featherweight_rank <- NULL
-ufc_model$B_Women.s.Featherweight_rank <- NULL
 ufc_model$finish_details <- NULL
 ufc_model$finish_round_time <- NULL
 ufc_model$total_fight_time_secs <- NULL
@@ -86,6 +84,11 @@ ufc_model$R_Women.s.Bantamweight_rank2 <- ifelse(is.na(ufc_model$R_Women.s.Banta
 ufc_model$R_Women.s.Bantamweight_rank <- NULL
 ufc_model$B_Women.s.Bantamweight_rank2 <- ifelse(is.na(ufc_model$B_Women.s.Bantamweight_rank), 0, 1)
 ufc_model$B_Women.s.Bantamweight_rank <- NULL
+
+ufc_model$R_Women.s.Featherweight_rank2 <- ifelse(is.na(ufc_model$R_Women.s.Featherweight_rank), 0, 1)
+ufc_model$R_Women.s.Featherweight_rank <- NULL
+ufc_model$B_Women.s.Featherweight_rank2 <- ifelse(is.na(ufc_model$B_Women.s.Featherweight_rank), 0, 1)
+ufc_model$B_Women.s.Featherweight_rank <- NULL
 
 ufc_model$R_Heavyweight_rank2 <- ifelse(is.na(ufc_model$R_Heavyweight_rank), 0, 1)
 ufc_model$R_Heavyweight_rank <- NULL
