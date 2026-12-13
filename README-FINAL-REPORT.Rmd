@@ -27,7 +27,7 @@ We used a public dataset from Kaggle that detailed [NUMBER] fights from [YEAR] t
 
 ### Preliminary Insights
 
-From our preliminary analysis, we noticed that 59% of all fights were won by the red fighter. Though surprising at first, we 
+From our preliminary analysis, we noticed that 59% of all fights were won by the red fighter. Though surprising at first, we later learned that in UFC, the red color goes to the higher ranked fighter or betting favorite.
 
 ### Data Cleaning
 - what we removed and why.
@@ -72,7 +72,7 @@ You can find the code for our logistic regression model in [SOMETHING].rmd.
 - show that just applying the model doesnt work, odds column capures lot of info, etc.
 
 ### Betting Strategy
-- erfe
+- undervalued favorites
 
 ### Results
 - how much we make, etc.
