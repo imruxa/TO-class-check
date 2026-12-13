@@ -7,6 +7,7 @@ output:
     theme: united
     toc: true
     toc_float: true
+    code_folding: hide
 ---
 
 ```{r setup, include=FALSE}
@@ -16,6 +17,8 @@ knitr::opts_chunk$set(echo = TRUE)
 # UFC Fight Predictions
 
 ## Initial Cleaning
+
+Here, we are removing variables that have nothing to do with predicting whether the Red corner or the Blue corner wins and variables that we can only know after a match has concluded. We also factorize categorical variables and make a scaled data frame to use in certain models.
 
 ```{r}
 ufc_model <- read.csv("ufc-master.csv")
@@ -149,7 +152,16 @@ saveRDS(ufc_model, file = "ufc_model.rds")
 saveRDS(scaled_ufc_model, file = "scaled_ufc_model.rds")
 ```
 
+## Data Exploration
+
+Here, we will calculate the percentage of fights in the dataset that Red wins, which we can use as a base rate to compare against our models. If our models have higher percentages, then they are better than simple chance.
+
+```{r}
+red_wins <- ufc_model[ufc_model$Winner == "Red", ]
+red_win_percent <- nrow(red_wins) / nrow(ufc_model)
+```
+
+Red wins `r nrow(red_wins)` matches out of `r nrow(ufc_model)` matches, resulting in a win rate of `r nrow(red_wins) / nrow(ufc_model) * 100`%, or. 57.8%.
 
 
 
-Our business question is whether we can predict which fighter will win their next UFC fight using only information known before the fight starts. To answer it, we built a logistic regression that estimates the probability that the Red-corner fighter wins, using pre-fight information such as fighter age, takedown and submission averages, win streaks and the betting odds. On fights the model had never seen, it correctly predicts the winner in 68.05% of cases, compared with 57.8% for the baseline of always picking the Red corner. This improvement is statistically significant explained by P-Value [Acc > NIR] : 2.695e-16, so information available before a fight does carry real predictive signal about who will win. The model is still imperfect: Kappa is 0.3292 and balanced accuracy is 0.6805, so a meaningful share of fights remain hard to call. It also leans toward the Red corner, catching 0.7896 of Red wins but only 0.5326 of Blue wins, so it is better at confirming the favorite than at spotting upsets. Overall, the dataset is viable for the business question, since a fight’s winner can be predicted better than chance from pre-fight information. In Stage 3 we will test more variables and the other methods from class to improve on this result.

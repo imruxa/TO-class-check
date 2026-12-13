@@ -1,0 +1,25 @@
+---
+title: "UFC Predictions"
+output:
+  html_document:
+    theme: united
+    toc: true
+    toc_float: true
+date: "2026-11-20"
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE, warning = FALSE, message = FALSE)
+library(caret)
+library(pROC)
+library(ggplot2)
+library(rpart)        # decision trees
+# install.packages("rpart.plot") if you don't have it (used for the nicer tree plot)
+set.seed(12345)
+```
+
+# UFC Fight Predictions
+
+## Decision Tree Model
+
+This file is dedicated to making and evaluating a first-level decision tree model to predict UFC fights. There will also be a second-level decision tree model, but that will be in UFC2ndLevelModel.Rmd and UFC2ndLevelModel.html.

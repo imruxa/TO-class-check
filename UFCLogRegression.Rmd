@@ -5,6 +5,7 @@ output:
     theme: united
     toc: true
     toc_float: true
+    code_folding: hide
 date: "2026-11-20"
 ---
 
@@ -66,3 +67,5 @@ keep <- !is.na(p_red)
 confusionMatrix(cls_reg[keep], ufc_test$Winner[keep], positive = "Red")
 
 ```
+
+Our business question is whether we can predict which fighter will win their next UFC fight using only information known before the fight starts. To answer it, we built a logistic regression that estimates the probability that the Red-corner fighter wins, using pre-fight information such as fighter age, takedown and submission averages, win streaks and the betting odds. On fights the model had never seen, it correctly predicts the winner in 68.05% of cases, compared with 57.8% for the baseline of always picking the Red corner. This improvement is statistically significant explained by P-Value [Acc > NIR] : 2.695e-16, so information available before a fight does carry real predictive signal about who will win. The model is still imperfect: Kappa is 0.3292 and balanced accuracy is 0.6805, so a meaningful share of fights remain hard to call. It also leans toward the Red corner, catching 0.7896 of Red wins but only 0.5326 of Blue wins, so it is better at confirming the favorite than at spotting upsets. Overall, the dataset is viable for the business question, since a fight’s winner can be predicted better than chance from pre-fight information.

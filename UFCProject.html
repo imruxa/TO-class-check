@@ -1283,6 +1283,83 @@ window.buildTabsets = function(tocID) {
 };
 
 </script>
+<script>
+window.initializeCodeFolding = function(show) {
+
+  // handlers for show-all and hide all
+  $("#rmd-show-all-code").click(function() {
+    $('div.r-code-collapse').each(function() {
+      $(this).collapse('show');
+    });
+  });
+  $("#rmd-hide-all-code").click(function() {
+    $('div.r-code-collapse').each(function() {
+      $(this).collapse('hide');
+    });
+  });
+
+  // index for unique code element ids
+  var currentIndex = 1;
+
+  // select all R code blocks
+  var rCodeBlocks = $('pre.r, pre.python, pre.bash, pre.sql, pre.cpp, pre.stan, pre.julia, pre.foldable');
+  rCodeBlocks.each(function() {
+    // skip if the block has fold-none class
+    if ($(this).hasClass('fold-none')) return;
+
+    // create a collapsable div to wrap the code in
+    var div = $('<div class="collapse r-code-collapse"></div>');
+    var showThis = (show || $(this).hasClass('fold-show')) && !$(this).hasClass('fold-hide');
+    var id = 'rcode-643E0F36' + currentIndex++;
+    div.attr('id', id);
+    $(this).before(div);
+    $(this).detach().appendTo(div);
+
+    // add a show code button right above
+    var showCodeText = $('<span>' + (showThis ? 'Hide' : 'Show') + '</span>');
+    var showCodeButton = $('<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm code-folding-btn pull-right float-right"></button>');
+    showCodeButton.append(showCodeText);
+    showCodeButton
+        .attr('data-toggle', 'collapse')
+        .attr('data-bs-toggle', 'collapse') // BS5
+        .attr('data-target', '#' + id)
+        .attr('data-bs-target', '#' + id)   // BS5
+        .attr('aria-expanded', showThis)
+        .attr('aria-controls', id);
+
+    var buttonRow = $('<div class="row"></div>');
+    var buttonCol = $('<div class="col-md-12"></div>');
+
+    buttonCol.append(showCodeButton);
+    buttonRow.append(buttonCol);
+
+    div.before(buttonRow);
+
+    // show the div if necessary
+    if (showThis) div.collapse('show');
+
+    // update state of button on show/hide
+    //   * Change text
+    //   * add a class for intermediate states styling
+    div.on('hide.bs.collapse', function () {
+      showCodeText.text('Show');
+      showCodeButton.addClass('btn-collapsing');
+    });
+    div.on('hidden.bs.collapse', function () {
+      showCodeButton.removeClass('btn-collapsing');
+    });
+    div.on('show.bs.collapse', function () {
+      showCodeText.text('Hide');
+      showCodeButton.addClass('btn-expanding');
+    });
+    div.on('shown.bs.collapse', function () {
+      showCodeButton.removeClass('btn-expanding');
+    });
+
+  });
+
+}
+</script>
 <style type="text/css">.hljs-literal {
 color: #990073;
 }
@@ -1406,6 +1483,9 @@ display: none;
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -1483,6 +1563,14 @@ border-radius: 0px;
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">UFC Predictions</h1>
@@ -1496,6 +1584,11 @@ border-radius: 0px;
 <h1>UFC Fight Predictions</h1>
 <div id="initial-cleaning" class="section level2">
 <h2>Initial Cleaning</h2>
+<p>Here, we are removing variables that have nothing to do with
+predicting whether the Red corner or the Blue corner wins and variables
+that we can only know after a match has concluded. We also factorize
+categorical variables and make a scaled data frame to use in certain
+models.</p>
 <pre class="r"><code>ufc_model &lt;- read.csv(&quot;ufc-master.csv&quot;)
 
 summary(ufc_model)</code></pre>
@@ -1771,8 +1864,6 @@ summary(ufc_model)</code></pre>
 ##  3rd Qu.: 762.5   3rd Qu.: 900  
 ##  Max.   :5000.0   Max.   :6600  
 ##  NA&#39;s   :1362     NA&#39;s   :1389</code></pre>
-<pre class="r"><code>str(ufc_model$date)</code></pre>
-<pre><code>##  chr [1:7177] &quot;2026-03-28&quot; &quot;2026-03-28&quot; &quot;2026-03-28&quot; &quot;2026-03-28&quot; ...</code></pre>
 <pre class="r"><code># Deleting columns
 ufc_model$date &lt;- NULL
 ufc_model$location &lt;- NULL
@@ -2213,25 +2304,17 @@ scaled_ufc_model &lt;- as.data.frame(lapply(ufc_model_df, minmax)) # We now have
 <pre class="r"><code># Save cleaned data as RDS to use in sub-files
 saveRDS(ufc_model, file = &quot;ufc_model.rds&quot;)
 saveRDS(scaled_ufc_model, file = &quot;scaled_ufc_model.rds&quot;)</code></pre>
-<p>Our business question is whether we can predict which fighter will
-win their next UFC fight using only information known before the fight
-starts. To answer it, we built a logistic regression that estimates the
-probability that the Red-corner fighter wins, using pre-fight
-information such as fighter age, takedown and submission averages, win
-streaks and the betting odds. On fights the model had never seen, it
-correctly predicts the winner in 68.05% of cases, compared with 57.8%
-for the baseline of always picking the Red corner. This improvement is
-statistically significant explained by P-Value [Acc &gt; NIR] :
-2.695e-16, so information available before a fight does carry real
-predictive signal about who will win. The model is still imperfect:
-Kappa is 0.3292 and balanced accuracy is 0.6805, so a meaningful share
-of fights remain hard to call. It also leans toward the Red corner,
-catching 0.7896 of Red wins but only 0.5326 of Blue wins, so it is
-better at confirming the favorite than at spotting upsets. Overall, the
-dataset is viable for the business question, since a fight’s winner can
-be predicted better than chance from pre-fight information. In Stage 3
-we will test more variables and the other methods from class to improve
-on this result.</p>
+</div>
+<div id="data-exploration" class="section level2">
+<h2>Data Exploration</h2>
+<p>Here, we will calculate the percentage of fights in the dataset that
+Red wins, which we can use as a base rate to compare against our models.
+If our models have higher percentages, then they are better than simple
+chance.</p>
+<pre class="r"><code>red_wins &lt;- ufc_model[ufc_model$Winner == &quot;Red&quot;, ]
+red_win_percent &lt;- nrow(red_wins) / nrow(ufc_model)</code></pre>
+<p>Red wins 4145 matches out of 7177 matches, resulting in a win rate of
+57.7539362%, or. 57.8%.</p>
 </div>
 </div>
 
@@ -2270,6 +2353,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {
