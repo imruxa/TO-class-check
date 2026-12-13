@@ -2,7 +2,11 @@
 title: "README-FINALREPORT"
 author: "Aayush Sule"
 date: "2026-12-13"
-output: html_document
+output:
+  html_document:
+    theme: united
+    toc: true
+    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
@@ -12,7 +16,11 @@ knitr::opts_chunk$set(echo = TRUE)
 # UFC Prediction Model Project
 
 ## Introduction
-(the goal, why we're going this, other potential uses)
+
+Every year, UFC hosts about 550 fights, and each of these fights have associated betting markets. On Polymarket alone, the trading volume of these markets can range from a couple hundred thousand dollars to a couple million. In this project, we aim to develop a model that predicts UHC fight winners more accurately than these prediction markets. If we manage to do this, we stand to make a profit by capitalizing on market inefficiencies.
+
+Our model may also have other uses. For example, UFC themselves may find value in using our model to select two fighters that our model predict will have a very close match. In theory, this will lead to more interesting fights, increasing viewership. However, that is not in the scope of this report.
+
 
 ## Preparation
 
@@ -25,6 +33,7 @@ knitr::opts_chunk$set(echo = TRUE)
 ### Data Cleaning
 - what we removed and why.
 - how and why we reformatted certain columns.
+
 
 ## Preliminary Models
 - describing the purpose of these
@@ -50,11 +59,13 @@ knitr::opts_chunk$set(echo = TRUE)
 ### The things we exported
 - how we exported everything
 
+
 ## 2nd Level Model
 
 ### Constructing the Model
 
 ### Evaluating the Success
+
 
 ## Applying the Model
 - show that just applying the model doesnt work, odds column capures lot of info, etc.
@@ -64,6 +75,7 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ### Results
 - how much we make, etc.
+
 
 ## Conclusion
 - learnings
