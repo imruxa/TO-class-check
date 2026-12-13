@@ -1,5 +1,5 @@
 ---
-title: "README-FINALREPORT"
+title: "UFC Prediction Model Project"
 author: "Aayush Sule"
 date: "2026-11-20"
 output:
@@ -13,8 +13,6 @@ output:
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = TRUE)
 ```
-
-# UFC Prediction Model Project
 
 ## Introduction
 
