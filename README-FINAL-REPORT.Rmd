@@ -23,6 +23,8 @@ Our model may also have other uses. For example, UFC themselves may find value i
 
 ## Preparation
 
+The code for this section can be found in UFCDataCleaning.Rmd.
+
 We used a public dataset from Kaggle that detailed [NUMBER] fights from [YEAR] to [YEAR]. This dataset included a lot of information about fights, including the fighters, outcome, method of winning, and [SOMETHING]. 
 
 ### Preliminary Insights
@@ -31,7 +33,7 @@ From our preliminary analysis, we noticed that 59% of all fights were won by the
 
 ### Data Cleaning
 
-We started by removing variables that had nothing to do with prediting which fighter would win. These inluded 
+We started by removing variables that had nothing to do with predicting which fighter would win. These included things like the fight date, fight location, and whether the arena was empty, among others. There were also many variables which are unknown until the fights end, such as match time, 
 
 - what we removed and why.
 - how and why we reformatted certain columns.
