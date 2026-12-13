@@ -24,11 +24,11 @@ Our model may also have other uses. For example, UFC themselves may find value i
 
 ## Preparation
 
-### Data description
-- time frame, what types of statistics, etc.
+We used a public dataset from Kaggle that detailed [NUMBER] fights from [YEAR] to [YEAR]. This dataset included a lot of information about fights, including the fighters, outcome, method of winning, and [SOMETHING]. 
 
 ### Preliminary Insights
-- Red winning more, why that is
+
+From our preliminary analysis, we noticed that 59% of all fights were won by the red fighter. Though surprising at first, we 
 
 ### Data Cleaning
 - what we removed and why.
