@@ -41,6 +41,8 @@ From our preliminary analysis, we noticed that 59% of all fights were won by the
 ### Logistic Regression
 - parameters + most important factors
 
+You can find the code for our logistic regression model in [SOMETHING].rmd.
+
 ### KNN
 - parameters
 
