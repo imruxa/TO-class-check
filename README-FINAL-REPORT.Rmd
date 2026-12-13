@@ -23,7 +23,7 @@ Our model may also have other uses. For example, UFC themselves may find value i
 
 ## Preparation
 
-The code for this section can be found in UFCDataCleaning.Rmd.
+**The code for this section can be found in UFCDataCleaning.Rmd.**
 
 We used a public dataset from Kaggle that detailed [NUMBER] fights from [YEAR] to [YEAR]. This dataset included a lot of information about fights, including the fighters, outcome, method of winning, and [SOMETHING]. 
 
@@ -33,19 +33,23 @@ From our preliminary analysis, we noticed that 59% of all fights were won by the
 
 ### Data Cleaning
 
-We started by removing variables that had nothing to do with predicting which fighter would win. These included things like the fight date, fight location, and whether the arena was empty, among others. There were also many variables which are unknown until the fights end, such as match length. Because we want to train our model to predict winners *before* the fights begin, we removed these variables. Lastly, there were some variables that were redundant in the data, such the height difference between fighters. In this example, the exact same information would be conveyed to the model via the individual fighters' height columns. We deleted the redundant column in these instances.
+We started by removing variables that had nothing to do with predicting which fighter would win. These included things like the fight date, fight location, and whether the arena was empty, among others. There were also many variables which are unknown until the fights end, such as match length. Because we want to train our model to predict winners *before* the fights begin, we removed these variables. Finally, there were some variables that were redundant in the data, such the height difference between fighters. In this example, the exact same information would be conveyed to the model via the individual fighters' height columns. We deleted the redundant column in these instances.
 
-- what we removed and why.
-- how and why we reformatted certain columns.
+There were also some columns we reformatted. Some columns were categorical variables but not treated as such, so we factorized them. For simplicity, we also reformatted the ranked columns to simply display whether the fighter was ranked or not. By doing this, we sacrificed information about fighters' exact rankings for those that were ranked.
 
+Lastly, we equalized the scales of all variables to go from 0 to 1. This ensured that all variables had an equivalent impact on distance in distance-based models like KNN, SVM, and ANN. This does not sacrifice the the quality of predictions from non-distance based models.
+
+After doing this, we exported our dataset to be used in our preliminary models.
 
 ## Preliminary Models
-- describing the purpose of these
+
+Once we had our data prepared to train models, we created six different 1st level models to predict UFC fight winners. After, we aggregated them all into a 2nd-level model.
 
 ### Logistic Regression
-- parameters + most important factors
 
-You can find the code for our logistic regression model in [SOMETHING].rmd.
+**The code for this section can be found in UFCLogisticRegression.Rmd.**
+
+- parameters + most important factors
 
 ### KNN
 - parameters
