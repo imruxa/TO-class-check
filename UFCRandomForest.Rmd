@@ -68,4 +68,7 @@ confusionMatrix(factor(rf_pred, levels = all_levels),
 varImpPlot(rf_model, n.var = 15) # Viewing the most important independent variables
 ```
 
-R_odds and B_odds seem to be the two most consequential predictors.
+## Exporting Relevant Elements
+```{r}
+saveRDS(rf_pred, file = "rf.pred.rds")
+```
