@@ -64,7 +64,8 @@ Next, we built a KNN model with cluster sizes of 11. Its accuracy was 61% with a
 For the sake of our computers, we built our ANN model with only 5 layers. It has an accuracy of 62% and a Kappa of 0.2.It has a sensitivity of 0.7 and specificity of 0.5, so it is able to predict blue wins marginally more accurately than the KNN model.
 
 ### SVM
-- what kernel? vanilladot?
+
+Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and a Kappa of 0.28. Its sensitivity and specificity values fall roughly in line with the rest of the models.
 
 ### Decision Tree
 - parameters
