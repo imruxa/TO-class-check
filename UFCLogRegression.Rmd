@@ -30,27 +30,18 @@ set.seed(12345)
 train_rows <- sample(1:nrow(ufc_model), ratio * nrow(ufc_model))
 ufc_train <- ufc_model[train_rows, ]
 ufc_test  <- ufc_model[-train_rows, ]
+
+# Removing problematic row of Stance
+id_cols <- c("R_Stance", "B_Stance")   # add any other name/date/event columns
+ufc_train <- ufc_train[, !(names(ufc_train) %in% id_cols)]
+ufc_test  <- ufc_test[,  !(names(ufc_test)  %in% id_cols)]
 ```
 
 
 ### Make Model
 ```{r}
 glm_model <- glm(
-    Winner ~ R_age + B_age +
-             R_Height_cms + B_Height_cms +
-             R_Reach_cms + B_Reach_cms +
-             R_avg_SIG_STR_landed + B_avg_SIG_STR_landed +
-             R_avg_TD_landed + B_avg_TD_landed +
-             R_avg_SUB_ATT + B_avg_SUB_ATT +
-             R_wins + B_wins +
-             R_odds + B_odds +
-             r_dec_odds + b_dec_odds + 
-             r_sub_odds + b_sub_odds  +
-             r_ko_odds  + b_ko_odds  +
-             B_current_lose_streak + B_current_win_streak +
-             R_current_lose_streak + R_current_win_streak +
-             R_longest_win_streak + B_longest_win_streak,
-             data = ufc_train, family = binomial)
+    Winner ~ ., data = ufc_train, family = binomial)
 summary(glm_model)
 ```
 
@@ -58,14 +49,20 @@ summary(glm_model)
 ```{r}
 library(caret)
 
-p_red <- predict(glm_model, ufc_test, type = "response")
+pred <- predict(glm_model, ufc_test, type = "response")
 
-cls_reg <- factor(ifelse(p_red > 0.5, "Red", "Blue"), levels = levels(ufc_test$Winner))
+cls_reg <- factor(ifelse(pred > 0.5, "Red", "Blue"), levels = levels(ufc_test$Winner))
 
-keep <- !is.na(p_red)
+keep <- !is.na(pred)
 
 confusionMatrix(cls_reg[keep], ufc_test$Winner[keep], positive = "Red")
 
+```
+
+## Exporting Relevant Elements
+```{r}
+saveRDS(pred, file = "glm.pred.rds")
+#saveRDS(logistic, file = "glm.model.rds")
 ```
 
 Our business question is whether we can predict which fighter will win their next UFC fight using only information known before the fight starts. To answer it, we built a logistic regression that estimates the probability that the Red-corner fighter wins, using pre-fight information such as fighter age, takedown and submission averages, win streaks and the betting odds. On fights the model had never seen, it correctly predicts the winner in 68.05% of cases, compared with 57.8% for the baseline of always picking the Red corner. This improvement is statistically significant explained by P-Value [Acc > NIR] : 2.695e-16, so information available before a fight does carry real predictive signal about who will win. The model is still imperfect: Kappa is 0.3292 and balanced accuracy is 0.6805, so a meaningful share of fights remain hard to call. It also leans toward the Red corner, catching 0.7896 of Red wins but only 0.5326 of Blue wins, so it is better at confirming the favorite than at spotting upsets. Overall, the dataset is viable for the business question, since a fight’s winner can be predicted better than chance from pre-fight information.

@@ -29,7 +29,7 @@ We used a public dataset from Kaggle that detailed [NUMBER] fights from [YEAR] t
 
 ### Preliminary Insights
 
-From our preliminary analysis, we noticed that 59% of all fights were won by the red fighter. Though surprising at first, we later learned that in UFC, the red color goes to the higher ranked fighter or betting favorite. We used this figure as a base to compare against our models. If our models had higher percentages, then they were better than simple chance. [MAKE LAST SENTENCE BETTER?]
+From our preliminary analysis, we noticed that 58% of all fights were won by the red fighter. Though surprising at first, we later learned that in UFC, the red color goes to the higher ranked fighter or betting favorite. We used this figure as a base to compare against our models. If our models had higher percentages, then they were better than simple chance. [MAKE LAST SENTENCE BETTER?]
 
 ### Data Cleaning
 
@@ -43,13 +43,13 @@ After doing this, we exported our dataset to be used in our preliminary models.
 
 ## Preliminary Models
 
-Once we had our data prepared to train models, we created six different 1st level models to predict UFC fight winners. After, we aggregated them all into a 2nd-level model.
+Once we had our data prepared to train models, we created six different 1st level models to predict UFC fight winners. After, we aggregated them all into a 2nd-level model. All models were trained on a 70/30 train/test ratio.
 
 ### Logistic Regression
 
 **The code for this section can be found in UFCLogisticRegression.Rmd.**
 
-- parameters + most important factors
+We first built a logistic regression model on the cleaned dataset.
 
 ### KNN
 - parameters

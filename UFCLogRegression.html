@@ -1593,125 +1593,175 @@ ratio &lt;- 0.7
 set.seed(12345)
 train_rows &lt;- sample(1:nrow(ufc_model), ratio * nrow(ufc_model))
 ufc_train &lt;- ufc_model[train_rows, ]
-ufc_test  &lt;- ufc_model[-train_rows, ]</code></pre>
+ufc_test  &lt;- ufc_model[-train_rows, ]
+
+# Removing problematic row of Stance
+id_cols &lt;- c(&quot;R_Stance&quot;, &quot;B_Stance&quot;)   # add any other name/date/event columns
+ufc_train &lt;- ufc_train[, !(names(ufc_train) %in% id_cols)]
+ufc_test  &lt;- ufc_test[,  !(names(ufc_test)  %in% id_cols)]</code></pre>
 </div>
 <div id="make-model" class="section level3">
 <h3>Make Model</h3>
 <pre class="r"><code>glm_model &lt;- glm(
-    Winner ~ R_age + B_age +
-             R_Height_cms + B_Height_cms +
-             R_Reach_cms + B_Reach_cms +
-             R_avg_SIG_STR_landed + B_avg_SIG_STR_landed +
-             R_avg_TD_landed + B_avg_TD_landed +
-             R_avg_SUB_ATT + B_avg_SUB_ATT +
-             R_wins + B_wins +
-             R_odds + B_odds +
-             r_dec_odds + b_dec_odds + 
-             r_sub_odds + b_sub_odds  +
-             r_ko_odds  + b_ko_odds  +
-             B_current_lose_streak + B_current_win_streak +
-             R_current_lose_streak + R_current_win_streak +
-             R_longest_win_streak + B_longest_win_streak,
-             data = ufc_train, family = binomial)
+    Winner ~ ., data = ufc_train, family = binomial)
 summary(glm_model)</code></pre>
 <pre><code>## 
 ## Call:
-## glm(formula = Winner ~ R_age + B_age + R_Height_cms + B_Height_cms + 
-##     R_Reach_cms + B_Reach_cms + R_avg_SIG_STR_landed + B_avg_SIG_STR_landed + 
-##     R_avg_TD_landed + B_avg_TD_landed + R_avg_SUB_ATT + B_avg_SUB_ATT + 
-##     R_wins + B_wins + R_odds + B_odds + r_dec_odds + b_dec_odds + 
-##     r_sub_odds + b_sub_odds + r_ko_odds + b_ko_odds + B_current_lose_streak + 
-##     B_current_win_streak + R_current_lose_streak + R_current_win_streak + 
-##     R_longest_win_streak + B_longest_win_streak, family = binomial, 
-##     data = ufc_train)
+## glm(formula = Winner ~ ., family = binomial, data = ufc_train)
 ## 
-## Coefficients:
-##                         Estimate Std. Error z value Pr(&gt;|z|)   
-## (Intercept)           -4.331e-01  9.645e-01  -0.449  0.65336   
-## R_age                 -2.732e-02  1.143e-02  -2.391  0.01682 * 
-## B_age                  2.368e-02  1.120e-02   2.114  0.03449 * 
-## R_Height_cms          -4.638e-04  9.999e-03  -0.046  0.96301   
-## B_Height_cms          -6.181e-03  9.357e-03  -0.661  0.50886   
-## R_Reach_cms            6.387e-03  7.934e-03   0.805  0.42085   
-## B_Reach_cms            4.053e-03  6.735e-03   0.602  0.54731   
-## R_avg_SIG_STR_landed  -1.282e-03  2.783e-03  -0.460  0.64518   
-## B_avg_SIG_STR_landed  -1.379e-04  2.670e-03  -0.052  0.95879   
-## R_avg_TD_landed        7.488e-02  3.304e-02   2.267  0.02341 * 
-## B_avg_TD_landed       -6.732e-02  2.991e-02  -2.251  0.02441 * 
-## R_avg_SUB_ATT          6.213e-02  6.849e-02   0.907  0.36430   
-## B_avg_SUB_ATT         -1.112e-01  6.327e-02  -1.757  0.07884 . 
-## R_wins                 4.468e-03  1.456e-02   0.307  0.75898   
-## B_wins                -2.381e-02  1.852e-02  -1.285  0.19863   
-## R_odds                -9.482e-04  6.012e-04  -1.577  0.11474   
-## B_odds                 6.736e-04  6.303e-04   1.069  0.28524   
-## r_dec_odds            -5.688e-04  2.156e-04  -2.639  0.00832 **
-## b_dec_odds             5.259e-04  2.070e-04   2.540  0.01107 * 
-## r_sub_odds            -4.185e-05  6.119e-05  -0.684  0.49398   
-## b_sub_odds             4.902e-05  5.666e-05   0.865  0.38693   
-## r_ko_odds             -1.374e-04  8.847e-05  -1.553  0.12040   
-## b_ko_odds              1.576e-04  8.678e-05   1.816  0.06939 . 
-## B_current_lose_streak -3.625e-02  5.613e-02  -0.646  0.51834   
-## B_current_win_streak  -6.701e-02  3.485e-02  -1.923  0.05447 . 
-## R_current_lose_streak -2.698e-02  5.112e-02  -0.528  0.59768   
-## R_current_win_streak   8.530e-03  2.856e-02   0.299  0.76520   
-## R_longest_win_streak   1.091e-02  3.194e-02   0.342  0.73272   
-## B_longest_win_streak   4.895e-02  3.894e-02   1.257  0.20875   
+## Coefficients: (3 not defined because of singularities)
+##                                     Estimate Std. Error z value Pr(&gt;|z|)   
+## (Intercept)                       -2.256e+00  2.189e+00  -1.031  0.30274   
+## R_odds                            -3.572e-04  7.487e-04  -0.477  0.63330   
+## B_odds                            -3.829e-04  7.800e-04  -0.491  0.62352   
+## R_ev                              -3.067e-03  1.475e-03  -2.080  0.03755 * 
+## B_ev                               3.358e-03  1.196e-03   2.809  0.00498 **
+## title_boutTrue                    -1.854e-01  3.195e-01  -0.580  0.56173   
+## weight_classCatch Weight          -3.245e-01  4.390e-01  -0.739  0.45979   
+## weight_classFeatherweight          1.212e-02  2.079e-01   0.058  0.95351   
+## weight_classFlyweight             -4.771e-02  2.726e-01  -0.175  0.86107   
+## weight_classHeavyweight            5.857e-01  9.477e-01   0.618  0.53655   
+## weight_classLight Heavyweight      1.660e-01  6.099e-01   0.272  0.78548   
+## weight_classLightweight            1.407e-01  2.439e-01   0.577  0.56401   
+## weight_classMiddleweight          -4.774e-02  4.582e-01  -0.104  0.91701   
+## weight_classWelterweight           5.000e-03  3.436e-01   0.015  0.98839   
+## weight_classWomen&#39;s Bantamweight  -1.006e-01  3.405e-01  -0.295  0.76764   
+## weight_classWomen&#39;s Featherweight -9.119e-01  7.177e-01  -1.270  0.20391   
+## weight_classWomen&#39;s Flyweight      1.730e-01  2.941e-01   0.588  0.55651   
+## weight_classWomen&#39;s Strawweight    5.220e-02  3.223e-01   0.162  0.87135   
+## genderMALE                                NA         NA      NA       NA   
+## no_of_rounds4                      2.211e-01  7.542e-01   0.293  0.76943   
+## no_of_rounds5                     -2.381e-01  2.127e-01  -1.120  0.26291   
+## B_current_lose_streak              5.818e-03  6.454e-02   0.090  0.92816   
+## B_current_win_streak              -5.839e-02  3.799e-02  -1.537  0.12429   
+## B_draw                            -3.525e-01  2.406e-01  -1.465  0.14299   
+## B_longest_win_streak               4.576e-02  4.836e-02   0.946  0.34400   
+## B_losses                          -2.334e-02  5.060e-02  -0.461  0.64461   
+## B_total_rounds_fought             -1.010e-03  1.383e-02  -0.073  0.94181   
+## B_total_title_bouts                2.496e-02  5.074e-02   0.492  0.62278   
+## B_wins                             6.429e-04  4.462e-02   0.014  0.98850   
+## B_Height_cms                      -9.708e-04  1.005e-02  -0.097  0.92304   
+## B_Reach_cms                        5.047e-03  6.912e-03   0.730  0.46530   
+## B_Weight_lbs                      -9.033e-03  6.046e-03  -1.494  0.13517   
+## R_current_lose_streak             -6.748e-03  5.778e-02  -0.117  0.90702   
+## R_current_win_streak               1.815e-02  3.189e-02   0.569  0.56926   
+## R_draw                            -1.987e-01  1.832e-01  -1.085  0.27795   
+## R_longest_win_streak               1.426e-02  3.954e-02   0.361  0.71830   
+## R_losses                          -1.048e-02  4.097e-02  -0.256  0.79811   
+## R_total_rounds_fought             -2.860e-03  1.057e-02  -0.270  0.78680   
+## R_total_title_bouts               -7.941e-03  3.450e-02  -0.230  0.81796   
+## R_wins                             2.120e-02  3.589e-02   0.591  0.55469   
+## R_Height_cms                      -4.949e-03  1.065e-02  -0.465  0.64208   
+## R_Reach_cms                        1.432e-02  8.180e-03   1.750  0.08007 . 
+## R_Weight_lbs                       6.553e-03  6.359e-03   1.031  0.30275   
+## R_age                             -2.095e-02  1.183e-02  -1.771  0.07653 . 
+## B_age                              2.409e-02  1.163e-02   2.072  0.03828 * 
+## better_rankBlue                    1.591e-01  4.438e-01   0.358  0.71999   
+## better_rankneither                -4.369e-02  1.656e-01  -0.264  0.79193   
+## better_rankRed                     1.348e+00  6.950e-01   1.940  0.05236 . 
+## finish_round                      -9.879e-03  6.248e-02  -0.158  0.87437   
+## r_dec_odds                        -4.595e-04  2.375e-04  -1.935  0.05300 . 
+## b_dec_odds                         5.000e-04  2.282e-04   2.192  0.02841 * 
+## r_sub_odds                        -5.318e-05  6.074e-05  -0.876  0.38122   
+## b_sub_odds                         6.604e-05  5.559e-05   1.188  0.23489   
+## r_ko_odds                         -1.945e-06  8.931e-05  -0.022  0.98263   
+## b_ko_odds                          1.351e-05  8.579e-05   0.158  0.87483   
+## finish2                            3.729e-02  1.254e-01   0.297  0.76623   
+## finish3                            1.192e-01  1.408e-01   0.846  0.39737   
+## finish4                            6.431e-01  4.670e-01   1.377  0.16847   
+## finish5                                   NA         NA      NA       NA   
+## B_match_weightclass_rank2          1.849e-01  3.424e-01   0.540  0.58919   
+## R_match_weightclass_rank2         -2.096e+00  7.428e-01  -2.822  0.00477 **
+## R_Women.s.Flyweight_rank2          4.716e-01  5.769e-01   0.817  0.41365   
+## B_Women.s.Flyweight_rank2          5.431e-01  6.037e-01   0.900  0.36829   
+## R_Women.s.Strawweight_rank2        5.372e-01  5.098e-01   1.054  0.29204   
+## B_Women.s.Strawweight_rank2        2.023e-01  4.859e-01   0.416  0.67715   
+## R_Women.s.Bantamweight_rank2       5.998e-01  5.304e-01   1.131  0.25814   
+## B_Women.s.Bantamweight_rank2       1.985e-01  4.880e-01   0.407  0.68416   
+## R_Women.s.Featherweight_rank2     -1.553e-01  1.257e+00  -0.124  0.90165   
+## B_Women.s.Featherweight_rank2             NA         NA      NA       NA   
+## R_Heavyweight_rank2                2.892e-01  5.952e-01   0.486  0.62706   
+## B_Heavyweight_rank2               -3.934e-01  5.885e-01  -0.668  0.50386   
+## R_Light.Heavyweight_rank2          8.951e-01  5.347e-01   1.674  0.09411 . 
+## B_Light.Heavyweight_rank2         -7.759e-01  5.387e-01  -1.440  0.14975   
+## R_Middleweight_rank2               5.636e-01  4.932e-01   1.143  0.25317   
+## B_Middleweight_rank2              -3.171e-01  4.939e-01  -0.642  0.52087   
+## R_Welterweight_rank2               1.731e-01  4.836e-01   0.358  0.72040   
+## B_Welterweight_rank2               1.915e-01  4.762e-01   0.402  0.68750   
+## R_Lightweight_rank2                3.193e-01  4.535e-01   0.704  0.48141   
+## B_Lightweight_rank2               -1.871e-02  4.247e-01  -0.044  0.96487   
+## R_Featherweight_rank2              1.328e+00  5.147e-01   2.580  0.00989 **
+## B_Featherweight_rank2             -6.353e-01  5.301e-01  -1.198  0.23074   
+## R_Bantamweight_rank2               9.196e-02  4.919e-01   0.187  0.85170   
+## B_Bantamweight_rank2               1.336e+00  5.203e-01   2.569  0.01021 * 
+## R_Flyweight_rank2                  1.091e+00  5.243e-01   2.082  0.03737 * 
+## B_Flyweight_rank2                 -2.494e-01  4.946e-01  -0.504  0.61410   
+## R_Pound.for.Pound_rank2           -2.556e-01  3.020e-01  -0.846  0.39743   
+## B_Pound.for.Pound_rank2            3.161e-01  4.358e-01   0.725  0.46830   
 ## ---
 ## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 ## 
 ## (Dispersion parameter for binomial family taken to be 1)
 ## 
-##     Null deviance: 4742.5  on 3474  degrees of freedom
-## Residual deviance: 4249.2  on 3446  degrees of freedom
-##   (1548 observations deleted due to missingness)
-## AIC: 4307.2
+##     Null deviance: 4886.0  on 3578  degrees of freedom
+## Residual deviance: 4254.5  on 3495  degrees of freedom
+##   (1444 observations deleted due to missingness)
+## AIC: 4422.5
 ## 
 ## Number of Fisher Scoring iterations: 4</code></pre>
 </div>
 <div id="evaluate-model" class="section level3">
 <h3>Evaluate Model</h3>
 <pre class="r"><code>library(caret)</code></pre>
+<pre><code>## Warning: package &#39;caret&#39; was built under R version 4.5.3</code></pre>
 <pre><code>## Loading required package: ggplot2</code></pre>
-<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.4.3</code></pre>
+<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
 <pre><code>## Loading required package: lattice</code></pre>
-<pre class="r"><code>p_red &lt;- predict(glm_model, ufc_test, type = &quot;response&quot;)
+<pre class="r"><code>pred &lt;- predict(glm_model, ufc_test, type = &quot;response&quot;)</code></pre>
+<pre><code>## Warning in predict.lm(object, newdata, se.fit, scale = 1, type = if (type == :
+## prediction from rank-deficient fit; attr(*, &quot;non-estim&quot;) has doubtful cases</code></pre>
+<pre class="r"><code>cls_reg &lt;- factor(ifelse(pred &gt; 0.5, &quot;Red&quot;, &quot;Blue&quot;), levels = levels(ufc_test$Winner))
 
-cls_reg &lt;- factor(ifelse(p_red &gt; 0.5, &quot;Red&quot;, &quot;Blue&quot;), levels = levels(ufc_test$Winner))
-
-keep &lt;- !is.na(p_red)
+keep &lt;- !is.na(pred)
 
 confusionMatrix(cls_reg[keep], ufc_test$Winner[keep], positive = &quot;Red&quot;)</code></pre>
 <pre><code>## Confusion Matrix and Statistics
 ## 
 ##             Reference
 ## Prediction   Blue Draw No Contest Red
-##   Blue        335    0          0 182
+##   Blue        353    0          0 224
 ##   Draw          0    0          0   0
 ##   No Contest    0    0          0   0
-##   Red         294    1          1 683
+##   Red         281    1          1 673
 ## 
 ## Overall Statistics
 ##                                           
-##                Accuracy : 0.6805          
-##                  95% CI : (0.6562, 0.7041)
-##     No Information Rate : 0.5782          
-##     P-Value [Acc &gt; NIR] : 2.695e-16       
+##                Accuracy : 0.6693          
+##                  95% CI : (0.6451, 0.6928)
+##     No Information Rate : 0.5851          
+##     P-Value [Acc &gt; NIR] : 7.731e-12       
 ##                                           
-##                   Kappa : 0.3292          
+##                   Kappa : 0.3102          
 ##                                           
 ##  Mcnemar&#39;s Test P-Value : NA              
 ## 
 ## Statistics by Class:
 ## 
 ##                      Class: Blue Class: Draw Class: No Contest Class: Red
-## Sensitivity               0.5326   0.0000000         0.0000000     0.7896
-## Specificity               0.7901   1.0000000         1.0000000     0.5309
-## Pos Pred Value            0.6480         NaN               NaN     0.6977
-## Neg Pred Value            0.6997   0.9993316         0.9993316     0.6480
-## Prevalence                0.4205   0.0006684         0.0006684     0.5782
-## Detection Rate            0.2239   0.0000000         0.0000000     0.4566
-## Detection Prevalence      0.3456   0.0000000         0.0000000     0.6544
-## Balanced Accuracy         0.6613   0.5000000         0.5000000     0.6602</code></pre>
+## Sensitivity               0.5568   0.0000000         0.0000000     0.7503
+## Specificity               0.7508   1.0000000         1.0000000     0.5550
+## Pos Pred Value            0.6118         NaN               NaN     0.7040
+## Neg Pred Value            0.7061   0.9993477         0.9993477     0.6118
+## Prevalence                0.4136   0.0006523         0.0006523     0.5851
+## Detection Rate            0.2303   0.0000000         0.0000000     0.4390
+## Detection Prevalence      0.3764   0.0000000         0.0000000     0.6236
+## Balanced Accuracy         0.6538   0.5000000         0.5000000     0.6527</code></pre>
+</div>
+</div>
+<div id="exporting-relevant-elements" class="section level2">
+<h2>Exporting Relevant Elements</h2>
+<pre class="r"><code>saveRDS(pred, file = &quot;glm.pred.rds&quot;)
+#saveRDS(logistic, file = &quot;glm.model.rds&quot;)</code></pre>
 <p>Our business question is whether we can predict which fighter will
 win their next UFC fight using only information known before the fight
 starts. To answer it, we built a logistic regression that estimates the
@@ -1729,7 +1779,6 @@ catching 0.7896 of Red wins but only 0.5326 of Blue wins, so it is
 better at confirming the favorite than at spotting upsets. Overall, the
 dataset is viable for the business question, since a fight’s winner can
 be predicted better than chance from pre-fight information.</p>
-</div>
 </div>
 </div>
 
