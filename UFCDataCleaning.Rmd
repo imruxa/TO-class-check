@@ -162,8 +162,8 @@ ufc_model$B_Pound.for.Pound_rank <- NULL
 
 # Reformatting winner
 
-ufc_model$redwin <- as.factor(ifelse(ufc_model$Winner == "Red", 1, 0))
-ufc_model$Winner <- NULL
+ufc_model$redwin <- as.factor(ifelse(ufc_model$Winner == "Red", 1, 0)) # Make winner binary, so Red = 1 and any other outcome (e.g. Blue) is 0.
+ufc_model$Winner <- NULL # Remove original winner column
 
 # View the newly cleaned dataset
 str(ufc_model)

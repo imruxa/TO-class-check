@@ -16,20 +16,19 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ## Introduction
 
-Every year, UFC hosts about 550 fights, and each of these fights have associated betting markets. On Polymarket alone, the trading volume of these markets can range from a couple hundred thousand dollars to a couple million. In this project, we aim to develop a model that predicts UHC fight winners more accurately than these prediction markets. If we manage to do this, we stand to make a profit by capitalizing on market inefficiencies.
+Every year, UFC hosts about 550 fights, and each of these fights has associated betting markets. On Polymarket alone, the trading volume of these markets can range from a couple hundred thousand dollars to a couple million. In this project, we aim to develop a model that predicts UHC fight winners more accurately than these prediction markets. If we manage to do this, we stand to make a profit by capitalizing on market inefficiencies.
 
-Our model may also have other uses. For example, UFC themselves may find value in using our model to select two fighters that our model predict will have a very close match. In theory, this will lead to more interesting fights, increasing viewership. However, that is not in the scope of this report.
-
+Our model may also have other uses. For example, UFC themselves may find value in using our model to select two fighters that it predicts will have a very close match, which could increase national engagement and buzz around the match. In theory, this will lead to more interesting fights, increasing viewership. However, that is not in the scope of this report.
 
 ## Preparation
 
 **The code for this section can be found in UFCDataCleaning.Rmd.**
 
-We used a public dataset from Kaggle that detailed [NUMBER] fights from [YEAR] to [YEAR]. This dataset included a lot of information about fights, including the fighters, outcome, method of winning, and [SOMETHING]. 
+We used a public dataset from Kaggle that detailed `r ufc_model <- readRDS("ufc_model.rds"); nrow(ufc_model)` fights from 2010 to 2026. This dataset included a lot of information about fights, including the fighters' prior performance and rank, match outcome, method of victory, and odds for both sides. 
 
 ### Preliminary Insights
 
-From our preliminary analysis, we noticed that 58% of all fights were won by the red fighter. Though surprising at first, we later learned that in UFC, the red color goes to the higher ranked fighter or betting favorite. We used this figure as a base to compare against our models. If our models had higher percentages, then they were better than simple chance. [MAKE LAST SENTENCE BETTER?]
+From our preliminary analysis, we noticed that 58% of all fights were won by the red fighter. Though surprising at first, we later learned that in UFC, the red color goes to the higher ranked fighter. We used this figure as a base to compare against our models. If our models had higher percentages, then they were better than simple chance. [MAKE LAST SENTENCE BETTER?]
 
 ### Data Cleaning
 
@@ -37,7 +36,7 @@ We started by removing variables that had nothing to do with predicting which fi
 
 The fighter names and stances column had to be deleted because when a value appeared in the testing data that wasn't in the training the data, all the models would break.
 
-There were also some columns we reformatted. Some columns were categorical variables but not treated as such, so we factorized them. For simplicity, we also reformatted the ranked columns to simply display whether the fighter was ranked or not. By doing this, we sacrificed information about fighters' exact rankings for those that were ranked. We also reformatted the winner column to a binary, where red winning = 1.
+There were also some columns we reformatted. Some columns were categorical variables but not treated as such, so we factorized them. For simplicity, we also reformatted the ranked columns to simply display whether the fighter was ranked or not. By doing this, we sacrificed information about fighters' exact rankings for those that were ranked. However, it makes it easier for our models to distinguish between generally more skilled and less skilled fighters; otherwise, unranked fighters would just have no rank (NA), which cannot be interpreted in making models. We also reformatted the winner column to a binary, where red winning = 1 while any other outcome, whether blue winning, draw, or no contest = 0. This makes our dataset compatible with making predictions and using a confusion matrix to look at True/False Positives/Negatives. The number of draws and no contests are also negligible, so 0 can simply be treated as blue winning.
 
 Lastly, we equalized the scales of all variables to go from 0 to 1. This ensured that all variables had an equivalent impact on distance in distance-based models like KNN, SVM, and ANN. This does not sacrifice the the quality of predictions from non-distance based models.
 
