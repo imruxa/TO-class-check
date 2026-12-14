@@ -1586,9 +1586,8 @@ border-radius: 0px;
 <h3>Preparation</h3>
 <pre class="r"><code>library(kernlab)
 library(caret)</code></pre>
-<pre><code>## Warning: package &#39;caret&#39; was built under R version 4.5.3</code></pre>
 <pre><code>## Loading required package: ggplot2</code></pre>
-<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
+<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.4.3</code></pre>
 <pre><code>## 
 ## Attaching package: &#39;ggplot2&#39;</code></pre>
 <pre><code>## The following object is masked from &#39;package:kernlab&#39;:
@@ -1617,7 +1616,7 @@ library(caret)</code></pre>
 # svm_data &lt;- data.frame(x_scaled, Winner = labels)
 
 set.seed(12345)
-train_rows &lt;- sample(1:nrow(ufc_model), 0.7 * nrow(ufc_model))
+train_rows &lt;- sample(1:nrow(ufc_model), 0.5 * nrow(ufc_model))
 ufc_train &lt;- ufc_model[train_rows, ]
 ufc_test  &lt;- ufc_model[-train_rows, ]</code></pre>
 </div>
@@ -1637,10 +1636,10 @@ svm.model &lt;- ksvm(redwin1 ~ ., data = ufc_train, kernel = &quot;vanilladot&qu
 ## 
 ## Linear (vanilla) kernel function. 
 ## 
-## Number of Support Vectors : 3026 
+## Number of Support Vectors : 2150 
 ## 
-## Objective Function Value : -2387.769 
-## Training error : 1.090608</code></pre>
+## Objective Function Value : -1667.238 
+## Training error : 1.045261</code></pre>
 <pre class="r"><code># Predict using only predictor columns
 svm.pred &lt;- predict(svm.model, ufc_test[, names(ufc_test) != &quot;redwin1&quot;])
 
@@ -1652,27 +1651,27 @@ svm.binary &lt;- ifelse(svm.pred &gt;= 0.5, 1, 0)</code></pre>
 <pre><code>## Confusion Matrix and Statistics
 ## 
 ##           Reference
-## Prediction   0   1
-##          0 361 241
-##          1 285 647
+## Prediction    0    1
+##          0  607  396
+##          1  492 1061
 ##                                           
-##                Accuracy : 0.6571          
-##                  95% CI : (0.6327, 0.6809)
-##     No Information Rate : 0.5789          
-##     P-Value [Acc &gt; NIR] : 2.125e-10       
+##                Accuracy : 0.6526          
+##                  95% CI : (0.6338, 0.6711)
+##     No Information Rate : 0.57            
+##     P-Value [Acc &gt; NIR] : &lt; 2.2e-16       
 ##                                           
-##                   Kappa : 0.2901          
+##                   Kappa : 0.2836          
 ##                                           
-##  Mcnemar&#39;s Test P-Value : 0.06081         
+##  Mcnemar&#39;s Test P-Value : 0.001433        
 ##                                           
-##             Sensitivity : 0.7286          
-##             Specificity : 0.5588          
-##          Pos Pred Value : 0.6942          
-##          Neg Pred Value : 0.5997          
-##              Prevalence : 0.5789          
-##          Detection Rate : 0.4218          
+##             Sensitivity : 0.7282          
+##             Specificity : 0.5523          
+##          Pos Pred Value : 0.6832          
+##          Neg Pred Value : 0.6052          
+##              Prevalence : 0.5700          
+##          Detection Rate : 0.4151          
 ##    Detection Prevalence : 0.6076          
-##       Balanced Accuracy : 0.6437          
+##       Balanced Accuracy : 0.6403          
 ##                                           
 ##        &#39;Positive&#39; Class : 1               
 ## </code></pre>

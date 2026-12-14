@@ -1,6 +1,6 @@
 ---
 title: "UFC Prediction Model Project"
-author: "Aayush Sule"
+author: "Imran, Adi, Will, Brojananda, Aayush"
 date: "2026-11-20"
 output:
   html_document:

@@ -45,7 +45,7 @@ str(ufc_model)
 # }
 # x_scaled <- as.data.frame(apply(x, 2, minmax))
 
-ratio <- 0.7
+ratio <- 0.5
 set.seed(12345)
 train_rows <- sample(1:nrow(ufc_model), ratio * nrow(ufc_model))
 ufc_train <- ufc_model[train_rows, ]

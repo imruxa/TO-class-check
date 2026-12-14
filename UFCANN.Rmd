@@ -40,7 +40,7 @@ ufc_model <- readRDS("scaled_ufc_model.rds")
 #ufc_norm$Winner <- ifelse(ufc_clean$Winner == "Red", 1, 0)
 
 # Split the dataset
-ratio <- 0.7
+ratio <- 0.5
 set.seed(12345)
 train_rows <- sample(1:nrow(ufc_model), ratio * nrow(ufc_model))
 ufc_train <- ufc_model[train_rows, ]
@@ -56,7 +56,7 @@ ufc_test  <- ufc_test[,  !(names(ufc_test)  %in% drop_cols)]
 
 ```{r}
 ann_base <- neuralnet(
-    WinnerRed ~ ., 
+    redwin1 ~ ., 
     data = ufc_train, 
     hidden = 2,
     threshold = 0.05,
@@ -95,7 +95,7 @@ plot(ann_base, rep = "best")
 
 ```{r}
 ann_imp <- neuralnet(
-    WinnerRed ~ ., 
+    redwin1 ~ ., 
     data = ufc_train, 
     hidden = 5,
     threshold = 0.05,
@@ -111,7 +111,7 @@ ann.pred <- predict(ann_imp, ufc_test)
 
 library(caret)
 ann.binary <- ifelse(ann.pred > 0.5, 1, 0)
-confusionMatrix(as.factor(ann.binary), as.factor(ufc_test$WinnerRed), positive = "1")
+confusionMatrix(as.factor(ann.binary), as.factor(ufc_test$redwin1), positive = "1")
 ```
 
 ## Improved Model Evaluation

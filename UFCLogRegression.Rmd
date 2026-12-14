@@ -25,7 +25,7 @@ This file is dedicated to making and evaluating a logistic regression model to p
 ufc_model <- readRDS("scaled_ufc_model.rds")
 
 # Split the dataset
-ratio <- 0.7
+ratio <- 0.5
 set.seed(12345)
 train_rows <- sample(1:nrow(ufc_model), ratio * nrow(ufc_model))
 ufc_train <- ufc_model[train_rows, ]

@@ -26,7 +26,7 @@ set.seed(12345)
 ufc_model <- readRDS("scaled_ufc_model.rds")
 
 set.seed(12345)
-train_rows <- sample(1:nrow(ufc_model), 0.7 * nrow(ufc_model))
+train_rows <- sample(1:nrow(ufc_model), 0.5 * nrow(ufc_model))
 ufc_train <- ufc_model[train_rows, ]
 ufc_test  <- ufc_model[-train_rows, ]
 ```
