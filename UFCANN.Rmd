@@ -158,4 +158,7 @@ confusionMatrix(as.factor(ann.binary), as.factor(ufc_test$WinnerRed), positive =
 # kable(summary_table, align = "lcccc", caption = "Test Set Performance Comparison")
 ```
 
-
+## Exporting Relevant Elements
+```{r}
+saveRDS(ann.pred, file = "ann.pred.rds")
+```
