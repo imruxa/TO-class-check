@@ -66,3 +66,8 @@ confusionMatrix(factor(svm.pred, levels = all_levels),
                 factor(ufc_test$Winner, levels = all_levels),
                 positive = "Red")
 ```
+
+## Exporting Relevant Elements
+```{r}
+saveRDS(svm.pred, file = "svm.pred.rds")
+```
