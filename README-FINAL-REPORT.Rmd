@@ -85,6 +85,8 @@ We built a Random Forest model with 500 trees. All numbers are similar to prior 
 
 ### The things we exported
 
+**The code for this section can be found in UFC2ndLevelModel.Rmd.**
+
 After evaluating the models, we exported their predictions as a .rds file to build our 2nd level model.
 
 ## 2nd Level Model

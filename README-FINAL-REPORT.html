@@ -1708,12 +1708,19 @@ odds and age are also strong predictors.</p>
 </div>
 <div id="the-things-we-exported" class="section level3">
 <h3>The things we exported</h3>
+<p><strong>The code for this section can be found in
+UFC2ndLevelModel.Rmd.</strong></p>
 <p>After evaluating the models, we exported their predictions as a .rds
 file to build our 2nd level model.</p>
 </div>
 </div>
 <div id="nd-level-model" class="section level2">
 <h2>2nd Level Model</h2>
+<p>For this model, we combined all predictions into a single dataframe.
+We also appended the actual fight outcomes to the dataframe. Through a
+70/30 train/test split, we made a higher level decision tree model to
+see if the higher level model can pick the best lower model for the
+prediction given a set of parameters.</p>
 <div id="constructing-the-model" class="section level3">
 <h3>Constructing the Model</h3>
 </div>
