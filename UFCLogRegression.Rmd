@@ -31,10 +31,6 @@ train_rows <- sample(1:nrow(ufc_model), ratio * nrow(ufc_model))
 ufc_train <- ufc_model[train_rows, ]
 ufc_test  <- ufc_model[-train_rows, ]
 
-# Removing problematic row of Stance
-id_cols <- c("R_Stance", "B_Stance")   # add any other name/date/event columns
-ufc_train <- ufc_train[, !(names(ufc_train) %in% id_cols)]
-ufc_test  <- ufc_test[,  !(names(ufc_test)  %in% id_cols)]
 ```
 
 

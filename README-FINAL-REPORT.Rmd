@@ -35,6 +35,8 @@ From our preliminary analysis, we noticed that 58% of all fights were won by the
 
 We started by removing variables that had nothing to do with predicting which fighter would win. These included things like the fight date, fight location, and whether the arena was empty, among others. There were also many variables which are unknown until the fights end, such as match length. Because we want to train our model to predict winners *before* the fights begin, we removed these variables. Finally, there were some variables that were redundant in the data, such the height difference between fighters. In this example, the exact same information would be conveyed to the model via the individual fighters' height columns. We deleted the redundant column in these instances.
 
+The fighter names and stances column had to be deleted because when a value appeared in the testing data that wasn't in the training the data, all the models would break.
+
 There were also some columns we reformatted. Some columns were categorical variables but not treated as such, so we factorized them. For simplicity, we also reformatted the ranked columns to simply display whether the fighter was ranked or not. By doing this, we sacrificed information about fighters' exact rankings for those that were ranked.
 
 Lastly, we equalized the scales of all variables to go from 0 to 1. This ensured that all variables had an equivalent impact on distance in distance-based models like KNN, SVM, and ANN. This does not sacrifice the the quality of predictions from non-distance based models.
@@ -49,7 +51,7 @@ Once we had our data prepared to train models, we created six different 1st leve
 
 **The code for this section can be found in UFCLogisticRegression.Rmd.**
 
-We first built a logistic regression model on the cleaned dataset.
+We first built a logistic regression model on the cleaned dataset. It had an accuracy of 67% with a Kappa of 0.3102. It's worth noting that when predicting Blue wins, the model has much lower specificity (0.56) than when predicting Red wins (0.75) This means that the model struggles to see blue wins coming more than red wins. This intuitively makes sense, as red fighters tend to be higher ranked, so blue victories are normally upsets.
 
 ### KNN
 - parameters

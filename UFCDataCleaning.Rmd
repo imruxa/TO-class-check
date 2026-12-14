@@ -73,12 +73,12 @@ ufc_model$B_win_by_Submission <- NULL
 ufc_model$B_win_by_TKO_Doctor_Stoppage <- NULL
 ufc_model$B_fighter <- NULL
 ufc_model$R_fighter <- NULL
+ufc_model$R_Stance <- NULL
+ufc_model$B_Stance <- NULL
 ```
 
 ```{r}
 # Factorizing Columns
-#ufc_model$R_fighter <- as.factor(ufc_model$R_fighter)
-#ufc_model$B_fighter <- as.factor(ufc_model$B_fighter)
 ufc_model$Winner <- as.factor(ufc_model$Winner)
 ufc_model$title_bout <- as.factor(ufc_model$title_bout)
 ufc_model$weight_class <- as.factor(ufc_model$weight_class)
@@ -86,8 +86,6 @@ ufc_model$weight_class <- as.factor(ufc_model$weight_class)
 ufc_model$gender <- as.factor(ufc_model$gender)
 # maybe binary 4 above
 ufc_model$no_of_rounds <- as.factor(ufc_model$no_of_rounds)
-ufc_model$B_Stance <- as.factor(ufc_model$B_Stance)
-ufc_model$R_Stance <- as.factor(ufc_model$R_Stance)
 ufc_model$better_rank <- as.factor(ufc_model$better_rank)
 ufc_model$finish <- as.factor(ufc_model$finish)
 

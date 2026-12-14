@@ -1282,6 +1282,83 @@ window.buildTabsets = function(tocID) {
 };
 
 </script>
+<script>
+window.initializeCodeFolding = function(show) {
+
+  // handlers for show-all and hide all
+  $("#rmd-show-all-code").click(function() {
+    $('div.r-code-collapse').each(function() {
+      $(this).collapse('show');
+    });
+  });
+  $("#rmd-hide-all-code").click(function() {
+    $('div.r-code-collapse').each(function() {
+      $(this).collapse('hide');
+    });
+  });
+
+  // index for unique code element ids
+  var currentIndex = 1;
+
+  // select all R code blocks
+  var rCodeBlocks = $('pre.r, pre.python, pre.bash, pre.sql, pre.cpp, pre.stan, pre.julia, pre.foldable');
+  rCodeBlocks.each(function() {
+    // skip if the block has fold-none class
+    if ($(this).hasClass('fold-none')) return;
+
+    // create a collapsable div to wrap the code in
+    var div = $('<div class="collapse r-code-collapse"></div>');
+    var showThis = (show || $(this).hasClass('fold-show')) && !$(this).hasClass('fold-hide');
+    var id = 'rcode-643E0F36' + currentIndex++;
+    div.attr('id', id);
+    $(this).before(div);
+    $(this).detach().appendTo(div);
+
+    // add a show code button right above
+    var showCodeText = $('<span>' + (showThis ? 'Hide' : 'Show') + '</span>');
+    var showCodeButton = $('<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm code-folding-btn pull-right float-right"></button>');
+    showCodeButton.append(showCodeText);
+    showCodeButton
+        .attr('data-toggle', 'collapse')
+        .attr('data-bs-toggle', 'collapse') // BS5
+        .attr('data-target', '#' + id)
+        .attr('data-bs-target', '#' + id)   // BS5
+        .attr('aria-expanded', showThis)
+        .attr('aria-controls', id);
+
+    var buttonRow = $('<div class="row"></div>');
+    var buttonCol = $('<div class="col-md-12"></div>');
+
+    buttonCol.append(showCodeButton);
+    buttonRow.append(buttonCol);
+
+    div.before(buttonRow);
+
+    // show the div if necessary
+    if (showThis) div.collapse('show');
+
+    // update state of button on show/hide
+    //   * Change text
+    //   * add a class for intermediate states styling
+    div.on('hide.bs.collapse', function () {
+      showCodeText.text('Show');
+      showCodeButton.addClass('btn-collapsing');
+    });
+    div.on('hidden.bs.collapse', function () {
+      showCodeButton.removeClass('btn-collapsing');
+    });
+    div.on('show.bs.collapse', function () {
+      showCodeText.text('Hide');
+      showCodeButton.addClass('btn-expanding');
+    });
+    div.on('shown.bs.collapse', function () {
+      showCodeButton.removeClass('btn-expanding');
+    });
+
+  });
+
+}
+</script>
 <style type="text/css">.hljs-literal {
 color: #990073;
 }
@@ -1405,6 +1482,9 @@ display: none;
 </style>
 
 <!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
 
 
 
@@ -1482,6 +1562,14 @@ border-radius: 0px;
 
 <div id="header">
 
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
 
 
 <h1 class="title toc-ignore">UFC Predictions</h1>
@@ -1500,8 +1588,9 @@ model to predict UFC fights.</p>
 <h3>Preparation</h3>
 <pre class="r"><code>library(class)
 library(caret)</code></pre>
+<pre><code>## Warning: package &#39;caret&#39; was built under R version 4.5.3</code></pre>
 <pre><code>## Loading required package: ggplot2</code></pre>
-<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.4.3</code></pre>
+<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
 <pre><code>## Loading required package: lattice</code></pre>
 <pre class="r"><code>ufc_model &lt;- readRDS(&quot;ufc_model.rds&quot;)
 labels &lt;- ufc_model$Winner
@@ -1513,7 +1602,6 @@ keep &lt;- complete.cases(predictors) &amp; labels %in% c(&quot;Red&quot;, &quot
 predictors &lt;- droplevels(predictors[keep, ])
 labels &lt;- droplevels(labels[keep])
 
-# No NAs remain, so every row survives the conversion
 x &lt;- model.matrix(~ . - 1, data = predictors)
 
 minmax &lt;- function(v) {
@@ -1537,297 +1625,336 @@ test_y  &lt;- labels[-train_rows]</code></pre>
                           k = 11, prob = TRUE)
 knn_prob_winner &lt;- attr(knn_predict_winner, &quot;prob&quot;)
 knn_predict_winner</code></pre>
-<pre><code>##    [1] Blue Blue Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Red  Red 
-##   [15] Blue Red  Red  Red  Red  Blue Blue Red  Red  Blue Red  Blue Red  Blue
-##   [29] Blue Red  Red  Blue Red  Red  Red  Blue Blue Red  Red  Blue Red  Red 
-##   [43] Red  Blue Blue Blue Red  Blue Red  Red  Blue Red  Blue Red  Blue Red 
-##   [57] Red  Red  Red  Red  Blue Blue Red  Red  Blue Blue Blue Blue Red  Blue
-##   [71] Blue Blue Blue Red  Red  Red  Red  Red  Blue Red  Blue Red  Red  Blue
-##   [85] Blue Red  Blue Blue Red  Red  Blue Red  Red  Red  Red  Blue Red  Red 
-##   [99] Red  Red  Red  Blue Blue Red  Red  Blue Blue Red  Blue Blue Red  Red 
-##  [113] Red  Blue Blue Blue Blue Red  Red  Red  Red  Red  Red  Red  Blue Blue
-##  [127] Blue Blue Red  Red  Blue Red  Blue Red  Red  Red  Red  Red  Blue Red 
-##  [141] Red  Blue Red  Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Red 
-##  [155] Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Red 
-##  [169] Blue Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Blue Red  Red 
-##  [183] Red  Red  Blue Red  Blue Red  Blue Red  Red  Red  Blue Red  Blue Blue
-##  [197] Red  Blue Red  Blue Red  Red  Red  Blue Blue Red  Blue Red  Red  Red 
-##  [211] Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red 
-##  [225] Red  Red  Red  Red  Blue Blue Blue Red  Blue Red  Blue Blue Red  Red 
-##  [239] Red  Red  Red  Red  Red  Blue Red  Blue Red  Red  Red  Red  Red  Red 
-##  [253] Red  Blue Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue Blue Blue
-##  [267] Blue Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red 
-##  [281] Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red 
-##  [295] Blue Red  Blue Blue Red  Red  Red  Red  Blue Red  Blue Blue Blue Blue
-##  [309] Blue Red  Blue Red  Red  Blue Blue Red  Blue Blue Blue Blue Blue Blue
-##  [323] Red  Red  Blue Red  Red  Red  Red  Blue Blue Red  Red  Blue Red  Red 
-##  [337] Red  Red  Blue Red  Blue Red  Blue Red  Red  Red  Blue Red  Red  Blue
-##  [351] Red  Blue Red  Red  Red  Blue Red  Red  Red  Red  Blue Red  Blue Red 
-##  [365] Blue Blue Red  Red  Blue Red  Red  Blue Red  Red  Blue Red  Blue Blue
-##  [379] Red  Red  Red  Red  Blue Blue Red  Red  Red  Blue Red  Blue Red  Blue
-##  [393] Red  Red  Red  Red  Red  Blue Blue Blue Blue Red  Red  Red  Red  Red 
-##  [407] Red  Blue Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue Red  Blue
-##  [421] Red  Blue Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
-##  [435] Blue Red  Red  Red  Red  Red  Red  Blue Blue Red  Red  Red  Red  Red 
-##  [449] Red  Red  Blue Blue Red  Red  Red  Red  Red  Red  Red  Red  Blue Red 
-##  [463] Red  Red  Red  Blue Blue Red  Blue Red  Blue Red  Blue Blue Blue Blue
-##  [477] Blue Blue Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
-##  [491] Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Blue
-##  [505] Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Red 
-##  [519] Red  Blue Red  Blue Red  Red  Red  Blue Blue Blue Blue Red  Red  Red 
-##  [533] Blue Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Blue Red  Red 
-##  [547] Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red 
-##  [561] Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Blue Red  Red  Red 
-##  [575] Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Red  Red 
-##  [589] Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Red 
-##  [603] Red  Red  Red  Blue Blue Red  Blue Red  Blue Red  Blue Blue Blue Red 
-##  [617] Blue Red  Red  Blue Red  Blue Blue Red  Red  Red  Red  Blue Red  Blue
-##  [631] Blue Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red 
-##  [645] Red  Red  Blue Red  Red  Red  Blue Red  Blue Red  Blue Red  Red  Red 
-##  [659] Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red 
-##  [673] Red  Blue Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue Red 
-##  [687] Red  Red  Red  Blue Red  Red  Blue Red  Red  Blue Red  Red  Red  Red 
-##  [701] Blue Red  Blue Red  Blue Red  Blue Blue Red  Red  Blue Red  Red  Red 
-##  [715] Red  Red  Red  Blue Red  Red  Red  Red  Blue Red  Red  Blue Red  Red 
-##  [729] Red  Blue Red  Red  Red  Blue Blue Red  Blue Red  Blue Blue Red  Blue
-##  [743] Red  Red  Blue Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Red 
-##  [757] Red  Red  Blue Red  Red  Blue Red  Blue Red  Red  Red  Blue Red  Red 
-##  [771] Red  Blue Red  Blue Blue Blue Blue Blue Red  Blue Red  Red  Red  Blue
-##  [785] Blue Blue Blue Red  Red  Red  Red  Red  Blue Blue Blue Red  Red  Blue
-##  [799] Blue Red  Red  Blue Blue Red  Red  Red  Red  Red  Blue Blue Blue Blue
-##  [813] Blue Red  Red  Red  Red  Blue Red  Red  Red  Blue Red  Blue Blue Blue
-##  [827] Red  Red  Red  Red  Red  Red  Red  Red  Blue Blue Blue Blue Red  Blue
-##  [841] Blue Red  Blue Red  Blue Blue Red  Blue Red  Red  Blue Red  Blue Red 
-##  [855] Blue Blue Red  Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue
-##  [869] Red  Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Red  Red 
-##  [883] Red  Blue Red  Red  Blue Blue Blue Blue Blue Blue Red  Blue Red  Red 
-##  [897] Blue Red  Blue Blue Red  Red  Red  Red  Red  Red  Blue Red  Blue Blue
-##  [911] Red  Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Blue Blue Blue
-##  [925] Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Blue Blue Blue Blue
-##  [939] Red  Red  Blue Blue Red  Blue Blue Red  Blue Red  Red  Red  Red  Blue
-##  [953] Red  Red  Red  Red  Blue Red  Blue Red  Blue Red  Red  Blue Blue Blue
-##  [967] Red  Blue Red  Red  Blue Red  Red  Red  Blue Red  Red  Red  Red  Red 
-##  [981] Red  Blue Red  Red  Blue Red  Red  Red  Red  Red  Blue Blue Red  Red 
-##  [995] Red  Blue Blue Red  Blue Red  Blue Red  Red  Red  Red  Red  Red  Red 
-## [1009] Blue Red  Blue Red  Red  Red  Red  Blue Red  Red  Red  Blue Red  Red 
-## [1023] Red  Blue Red  Blue Blue Blue Blue Blue Red  Blue Blue Red  Red  Blue
-## [1037] Red  Red  Red  Red  Blue Red  Red  Blue Blue Red  Blue Blue Red  Blue
-## [1051] Blue Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Blue
-## [1065] Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Red 
-## [1079] Red  Red  Red  Red  Blue Blue Blue Red  Red  Blue Red  Red  Red  Red 
-## [1093] Red  Blue Blue Blue Blue Blue Red  Red  Blue Red  Red  Red  Red  Blue
-## [1107] Blue Red  Red  Blue Red  Red  Red  Red  Blue Blue Red  Blue Red  Red 
-## [1121] Blue Red  Red  Red  Blue Blue Red  Red  Red  Red  Blue Red  Blue Red 
-## [1135] Red  Red  Blue Red  Red  Red  Blue Red  Blue Blue Red  Red  Red  Blue
-## [1149] Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Blue
-## [1163] Red  Blue Red  Red  Blue Blue Red  Blue Red  Red  Blue Red  Red  Blue
-## [1177] Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Red 
-## [1191] Red  Red  Red  Red  Red  Blue Blue Blue Red  Red  Red  Red  Red  Red 
-## [1205] Red  Red  Red  Blue Red  Blue Red  Blue Red  Blue Red  Blue Red  Red 
-## [1219] Red  Blue Blue Blue Red  Red  Red  Red  Red  Red  Blue Blue Blue Red 
-## [1233] Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Red 
-## [1247] Blue Blue Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Red  Red 
-## [1261] Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Blue Red  Blue Red 
-## [1275] Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red 
-## [1289] Red  Blue Blue Blue Red  Red  Red  Red  Blue Red  Red  Red  Red  Red 
-## [1303] Red  Blue Red  Red  Red  Blue Blue Red  Red  Red  Red  Red  Blue Red 
-## [1317] Red  Red  Blue Red  Red  Red  Blue Red  Red  Red  Red  Red  Red  Red 
-## [1331] Red  Red  Blue Red  Red  Red  Red  Red  Red  Blue Blue Red  Blue Blue
-## [1345] Blue
+<pre><code>##    [1] Blue Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Blue Blue
+##   [15] Blue Red  Red  Red  Blue Red  Blue Red  Blue Red  Red  Blue Red  Blue
+##   [29] Red  Blue Red  Blue Blue Red  Blue Red  Red  Blue Red  Blue Red  Blue
+##   [43] Blue Blue Red  Red  Blue Blue Red  Red  Red  Blue Red  Red  Red  Red 
+##   [57] Red  Red  Blue Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Red 
+##   [71] Blue Red  Blue Blue Red  Red  Blue Red  Red  Red  Red  Blue Blue Red 
+##   [85] Red  Red  Blue Blue Blue Red  Blue Blue Red  Red  Red  Red  Red  Blue
+##   [99] Blue Red  Red  Red  Red  Red  Blue Red  Blue Blue Red  Red  Blue Red 
+##  [113] Red  Red  Blue Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue
+##  [127] Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Red  Blue
+##  [141] Red  Blue Red  Red  Blue Blue Red  Red  Red  Blue Red  Red  Red  Red 
+##  [155] Blue Blue Red  Blue Red  Red  Red  Red  Blue Red  Blue Blue Blue Red 
+##  [169] Red  Red  Red  Red  Blue Blue Red  Red  Blue Blue Red  Blue Blue Red 
+##  [183] Blue Red  Blue Red  Red  Red  Blue Red  Blue Red  Red  Red  Red  Blue
+##  [197] Red  Red  Red  Red  Red  Red  Red  Blue Blue Red  Red  Red  Red  Blue
+##  [211] Red  Red  Blue Red  Red  Red  Red  Red  Red  Blue Blue Blue Red  Blue
+##  [225] Red  Red  Red  Red  Blue Red  Blue Blue Red  Red  Blue Red  Red  Blue
+##  [239] Red  Red  Blue Red  Blue Blue Blue Blue Blue Red  Blue Red  Red  Red 
+##  [253] Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Blue Red 
+##  [267] Red  Red  Red  Red  Blue Red  Red  Red  Blue Blue Blue Red  Red  Blue
+##  [281] Red  Blue Red  Red  Blue Blue Red  Red  Red  Red  Blue Red  Blue Blue
+##  [295] Blue Blue Red  Blue Red  Blue Red  Red  Red  Red  Red  Red  Blue Red 
+##  [309] Red  Red  Blue Red  Red  Blue Red  Red  Red  Red  Blue Red  Red  Red 
+##  [323] Blue Red  Red  Red  Red  Red  Blue Blue Blue Red  Red  Red  Red  Red 
+##  [337] Red  Blue Red  Red  Blue Red  Blue Red  Blue Blue Red  Red  Red  Red 
+##  [351] Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Red  Blue
+##  [365] Blue Blue Red  Red  Blue Red  Blue Red  Blue Blue Blue Red  Red  Red 
+##  [379] Red  Red  Blue Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Blue
+##  [393] Blue Blue Red  Blue Blue Red  Red  Blue Red  Blue Red  Red  Blue Red 
+##  [407] Red  Red  Red  Red  Blue Red  Red  Red  Blue Red  Red  Red  Blue Red 
+##  [421] Blue Blue Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Blue
+##  [435] Red  Red  Blue Red  Red  Red  Blue Blue Red  Blue Blue Red  Red  Red 
+##  [449] Blue Red  Blue Red  Blue Blue Red  Red  Red  Blue Blue Red  Red  Red 
+##  [463] Red  Blue Red  Red  Blue Blue Blue Red  Red  Red  Blue Red  Red  Blue
+##  [477] Blue Blue Red  Blue Blue Blue Red  Red  Red  Blue Blue Blue Blue Red 
+##  [491] Red  Blue Blue Blue Red  Red  Red  Blue Blue Blue Red  Red  Red  Red 
+##  [505] Red  Red  Blue Red  Blue Red  Blue Red  Red  Blue Red  Red  Red  Blue
+##  [519] Red  Red  Red  Red  Red  Red  Red  Blue Blue Red  Red  Red  Red  Red 
+##  [533] Blue Blue Blue Blue Red  Red  Red  Blue Blue Blue Red  Red  Blue Red 
+##  [547] Red  Red  Red  Blue Blue Blue Blue Red  Red  Red  Red  Blue Red  Red 
+##  [561] Blue Red  Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue Red 
+##  [575] Red  Red  Red  Red  Blue Red  Red  Red  Red  Red  Blue Red  Red  Blue
+##  [589] Red  Blue Red  Red  Red  Blue Blue Red  Blue Red  Red  Blue Red  Blue
+##  [603] Red  Blue Blue Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Blue
+##  [617] Red  Blue Red  Blue Blue Blue Red  Red  Red  Blue Red  Red  Red  Blue
+##  [631] Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red 
+##  [645] Red  Red  Blue Red  Blue Blue Red  Red  Blue Red  Red  Red  Blue Red 
+##  [659] Red  Red  Blue Red  Red  Blue Red  Blue Red  Red  Blue Blue Red  Blue
+##  [673] Red  Red  Blue Blue Red  Blue Red  Red  Red  Red  Red  Blue Red  Blue
+##  [687] Blue Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Blue Red 
+##  [701] Blue Red  Red  Red  Blue Blue Red  Blue Red  Red  Red  Red  Blue Red 
+##  [715] Red  Red  Red  Red  Blue Red  Blue Blue Blue Blue Red  Red  Red  Red 
+##  [729] Blue Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
+##  [743] Red  Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Blue Red  Red 
+##  [757] Red  Blue Red  Blue Red  Blue Red  Red  Blue Red  Blue Blue Red  Blue
+##  [771] Red  Blue Red  Blue Red  Blue Blue Blue Red  Red  Red  Blue Blue Blue
+##  [785] Red  Red  Blue Red  Red  Red  Blue Red  Red  Red  Blue Red  Red  Blue
+##  [799] Blue Blue Red  Red  Red  Red  Blue Blue Red  Red  Blue Red  Blue Red 
+##  [813] Red  Blue Red  Blue Blue Red  Blue Red  Red  Blue Red  Red  Red  Blue
+##  [827] Red  Red  Blue Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
+##  [841] Red  Blue Red  Blue Blue Red  Red  Red  Red  Blue Red  Red  Blue Red 
+##  [855] Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Red 
+##  [869] Blue Red  Red  Blue Blue Blue Blue Red  Red  Red  Red  Red  Red  Red 
+##  [883] Blue Red  Red  Red  Blue Blue Blue Red  Red  Red  Red  Blue Red  Red 
+##  [897] Blue Red  Blue Blue Blue Red  Blue Blue Red  Red  Red  Blue Red  Red 
+##  [911] Blue Blue Blue Red  Blue Blue Red  Red  Red  Red  Blue Red  Blue Red 
+##  [925] Blue Blue Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
+##  [939] Blue Red  Red  Red  Red  Red  Red  Blue Red  Blue Red  Red  Blue Red 
+##  [953] Blue Blue Red  Blue Red  Red  Blue Blue Red  Red  Blue Red  Blue Blue
+##  [967] Red  Blue Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
+##  [981] Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Blue Blue Red 
+##  [995] Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red  Red  Red  Blue
+## [1009] Red  Red  Blue Red  Blue Red  Red  Blue Blue Red  Blue Red  Red  Blue
+## [1023] Red  Red  Red  Blue Red  Blue Red  Blue Red  Red  Red  Red  Red  Red 
+## [1037] Blue Blue Blue Red  Red  Red  Blue Blue Red  Red  Red  Red  Red  Red 
+## [1051] Red  Red  Blue Red  Red  Blue Blue Blue Blue Blue Red  Blue Blue Red 
+## [1065] Red  Red  Red  Blue Red  Red  Blue Red  Blue Red  Blue Red  Red  Blue
+## [1079] Blue Red  Red  Red  Red  Blue Blue Red  Red  Blue Red  Red  Blue Blue
+## [1093] Red  Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Blue Blue Red 
+## [1107] Red  Blue Red  Red  Blue Red  Red  Red  Blue Red  Blue Red  Blue Blue
+## [1121] Red  Red  Red  Blue Red  Red  Blue Blue Red  Red  Red  Red  Blue Blue
+## [1135] Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Red 
+## [1149] Red  Red  Blue Red  Red  Blue Blue Blue Red  Red  Blue Red  Blue Red 
+## [1163] Blue Blue Blue Blue Blue Blue Red  Blue Red  Red  Red  Blue Red  Blue
+## [1177] Blue Red  Blue Red  Blue Red  Red  Red  Red  Blue Blue Red  Red  Red 
+## [1191] Red  Blue Red  Blue Blue Blue Blue Red  Red  Blue Blue Red  Red  Red 
+## [1205] Blue Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Blue
+## [1219] Blue Red  Red  Blue Red  Red  Blue Red  Blue Red  Red  Red  Blue Red 
+## [1233] Red  Red  Red  Blue Blue Blue Red  Red  Red  Blue Red  Red  Red  Red 
+## [1247] Red  Red  Blue Red  Blue Red  Red  Blue Blue Blue Red  Red  Blue Blue
+## [1261] Blue Red  Red  Red  Red  Red  Red  Red  Blue Blue Blue Red  Red  Red 
+## [1275] Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Red 
+## [1289] Red  Blue Red  Red  Blue Red  Red  Blue Blue Blue Blue Red  Red  Blue
+## [1303] Red  Red  Blue Red  Blue Blue Blue Red  Red  Red  Red  Red  Red  Red 
+## [1317] Blue Blue Red  Blue Red  Blue Red  Blue Red  Red  Red  Red  Blue Red 
+## [1331] Blue Blue Red  Red  Red  Red  Blue Red  Blue Blue Red  Red  Red  Red 
+## [1345] Red  Blue Red  Red  Blue Red  Blue Blue Blue Blue Blue Blue Blue Red 
+## [1359] Blue Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Blue Red 
+## [1373] Red  Red  Red  Red  Red  Red  Red  Blue Blue Red  Red  Blue Red  Red 
+## [1387] Red  Red  Red  Red  Red  Red  Blue Red  Red  Blue Red  Red  Red  Red 
+## [1401] Red  Blue Red  Red  Red  Blue Red  Red  Blue Blue Blue Red  Red  Red 
+## [1415] Blue Red  Blue Red  Red  Blue Red  Red  Red  Red  Red  Red  Red  Red 
+## [1429] Blue Blue Red  Red  Red  Red  Red  Blue Red  Blue Blue Red  Red  Red 
+## [1443] Red  Blue Blue Blue Red  Red  Red  Red  Red  Blue Blue Red  Red  Red 
+## [1457] Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue Red  Blue Blue Red 
+## [1471] Red  Red  Red  Red  Blue Red  Red  Blue Blue Red  Red  Red  Blue Red 
+## [1485] Red  Red  Blue Blue Red  Blue Red  Red  Red  Blue Red  Red  Red  Blue
+## [1499] Blue Red  Red  Blue Red  Red  Blue Red  Red  Red  Blue Red  Red  Red 
+## [1513] Blue Red  Blue Red  Red  Red  Red  Red  Red  Red  Red  Red  Red  Blue
+## [1527] Red  Red  Red  Red  Red  Blue
 ## attr(,&quot;prob&quot;)
-##    [1] 0.5454545 0.6363636 0.8181818 0.7272727 0.8181818 0.5454545 0.7272727
-##    [8] 0.9090909 0.5454545 0.7272727 0.7272727 0.6363636 0.7272727 0.6363636
-##   [15] 0.6363636 0.7272727 0.7272727 0.7272727 0.7272727 0.9090909 0.5454545
-##   [22] 0.7272727 0.5454545 0.6363636 0.7272727 0.6363636 0.8181818 0.5454545
-##   [29] 0.5454545 0.6363636 0.6363636 0.5454545 0.8181818 0.7272727 0.6363636
-##   [36] 0.5454545 0.7272727 0.5454545 0.7272727 0.6363636 0.7272727 0.5454545
-##   [43] 0.7272727 0.8181818 0.7272727 0.5454545 0.6363636 0.6363636 0.7272727
-##   [50] 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545 0.6363636 0.5454545
-##   [57] 0.8181818 0.5454545 0.7272727 0.6363636 0.5454545 0.7272727 0.5454545
-##   [64] 0.6363636 0.5454545 0.5454545 0.7272727 0.8181818 0.7272727 0.5454545
-##   [71] 0.5454545 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.6363636
-##   [78] 0.5454545 0.6363636 0.6363636 0.5000000 0.6363636 0.7272727 0.5454545
-##   [85] 0.5454545 0.6363636 0.5454545 0.7272727 0.6363636 0.8181818 0.6363636
-##   [92] 0.8181818 0.7272727 0.5454545 0.6363636 0.7272727 0.7272727 0.6363636
-##   [99] 0.5454545 0.6363636 0.6363636 0.5454545 0.6363636 0.6363636 0.5454545
-##  [106] 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545 0.6363636 0.6363636
-##  [113] 0.5454545 0.5454545 0.5454545 0.5454545 0.8181818 0.6363636 0.7272727
-##  [120] 0.6363636 0.5454545 0.5454545 0.7272727 0.5454545 0.6363636 0.5454545
-##  [127] 0.7272727 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636 0.5454545
-##  [134] 0.5454545 0.7272727 0.7272727 0.9090909 0.8181818 0.6363636 0.7272727
-##  [141] 0.6363636 0.5454545 0.6363636 0.6363636 0.5454545 0.6363636 0.5454545
-##  [148] 0.9090909 0.7272727 0.6363636 0.8181818 0.5454545 0.6363636 0.8181818
-##  [155] 0.6363636 0.5454545 0.5454545 0.9090909 0.5454545 0.5454545 0.8181818
-##  [162] 0.7272727 0.6363636 0.6363636 0.6363636 0.6363636 0.6363636 0.8181818
-##  [169] 0.5454545 0.7272727 0.5454545 0.6363636 0.7272727 0.5454545 0.6363636
-##  [176] 0.5454545 0.6363636 0.7272727 0.5454545 0.5454545 0.6363636 0.9090909
-##  [183] 0.9090909 0.6363636 0.5454545 0.5454545 0.8181818 0.7272727 0.6363636
-##  [190] 0.7272727 0.5454545 0.6363636 0.5454545 0.6363636 0.7272727 0.7272727
-##  [197] 0.7272727 0.5454545 0.5454545 0.5454545 0.5454545 0.7272727 0.6363636
-##  [204] 0.5454545 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545
-##  [211] 0.7272727 0.6363636 0.6363636 0.8181818 0.7272727 0.8181818 0.8181818
-##  [218] 0.6363636 0.8181818 0.5454545 0.5454545 0.7272727 0.6363636 0.5454545
-##  [225] 0.5454545 0.7272727 0.5454545 0.6363636 0.7272727 0.6363636 0.8181818
-##  [232] 0.7272727 0.8181818 0.5454545 0.7272727 0.5454545 0.7272727 0.6363636
-##  [239] 0.5454545 0.8181818 0.6363636 1.0000000 0.7272727 0.6363636 0.5454545
-##  [246] 0.7272727 0.6363636 0.6363636 0.7272727 0.5454545 0.6363636 0.8181818
-##  [253] 0.8181818 0.8181818 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545
-##  [260] 0.7272727 0.6363636 0.7272727 0.5454545 0.5454545 0.6363636 0.5454545
-##  [267] 0.5454545 0.6363636 0.7272727 0.6363636 0.7272727 0.7272727 0.6363636
-##  [274] 0.6363636 0.6363636 0.8181818 0.7272727 0.6363636 0.8181818 0.6363636
-##  [281] 0.7272727 0.8181818 0.9090909 0.6363636 0.7272727 0.6363636 0.5454545
-##  [288] 0.5454545 0.5454545 0.5454545 0.6363636 0.5833333 0.6363636 0.6363636
-##  [295] 0.5454545 0.6363636 0.5454545 0.8181818 0.5454545 0.6363636 0.8181818
-##  [302] 0.5454545 0.5454545 0.7272727 0.5454545 0.7272727 0.5454545 0.6363636
-##  [309] 0.5454545 0.6363636 0.5454545 0.7272727 0.7272727 0.5454545 0.8333333
-##  [316] 0.7272727 0.5454545 0.7272727 0.6363636 0.7272727 0.5454545 0.5454545
-##  [323] 0.6363636 0.7272727 0.6363636 0.6363636 0.6363636 0.8181818 0.5454545
-##  [330] 0.5454545 0.5454545 0.6363636 0.5454545 0.7272727 0.5454545 0.6363636
-##  [337] 0.8181818 0.7272727 0.5454545 0.7272727 0.8181818 0.5454545 0.5454545
-##  [344] 0.8181818 0.7272727 0.6363636 0.6363636 0.5454545 0.5454545 0.6363636
-##  [351] 0.5454545 0.6363636 0.5454545 0.7272727 0.5454545 0.5454545 0.8181818
-##  [358] 0.8181818 0.7272727 0.6363636 0.5454545 0.5454545 0.5454545 0.6363636
-##  [365] 0.5454545 0.5454545 0.8181818 0.5454545 0.7272727 0.7272727 0.5454545
-##  [372] 0.6363636 0.6363636 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545
-##  [379] 0.7272727 0.6363636 0.6363636 0.5454545 0.5454545 0.6363636 0.5454545
-##  [386] 0.6363636 0.6363636 0.7272727 0.7272727 0.5454545 0.5454545 0.7272727
-##  [393] 0.5454545 0.7272727 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545
-##  [400] 0.6363636 0.5454545 0.5454545 0.8181818 0.7272727 0.9090909 0.5454545
-##  [407] 0.6363636 0.8181818 0.7272727 0.5454545 0.6363636 0.6363636 0.7272727
-##  [414] 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636 0.6363636 0.6363636
-##  [421] 0.6363636 0.5454545 0.7272727 0.5454545 0.8181818 0.5454545 0.6363636
-##  [428] 0.8181818 0.6363636 0.6363636 0.5454545 0.6363636 0.7272727 0.5454545
-##  [435] 0.5454545 0.7272727 0.7272727 0.5454545 0.5454545 0.6363636 0.8181818
-##  [442] 0.7272727 0.5454545 0.7272727 0.5454545 0.6363636 0.8181818 0.6363636
-##  [449] 0.5454545 0.7272727 0.5454545 0.5454545 0.8181818 0.5454545 0.8181818
-##  [456] 0.7272727 0.5454545 0.8181818 0.8181818 0.7272727 0.7272727 0.5454545
-##  [463] 0.6363636 0.5454545 0.8181818 0.6363636 0.7272727 0.5454545 0.8181818
-##  [470] 0.8181818 0.6363636 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545
-##  [477] 0.8181818 0.7272727 0.8181818 0.5454545 0.6363636 0.7272727 0.5454545
-##  [484] 0.6363636 0.6363636 0.6363636 0.8181818 0.5454545 0.7272727 0.5454545
-##  [491] 0.5454545 0.5454545 0.7272727 0.5454545 0.5454545 0.5454545 0.5454545
-##  [498] 0.5454545 0.6363636 0.8181818 0.7272727 0.7272727 0.7272727 0.5454545
-##  [505] 0.5454545 0.6363636 0.8181818 0.5454545 0.5454545 0.7272727 0.5454545
-##  [512] 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545 0.6363636 0.5454545
-##  [519] 0.5454545 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.5454545
-##  [526] 0.5454545 0.6363636 0.6363636 0.5454545 0.7272727 0.6363636 0.8181818
-##  [533] 0.5454545 0.5454545 0.5454545 0.9090909 0.5454545 0.7272727 0.7272727
-##  [540] 0.7272727 0.6363636 0.7272727 0.5454545 0.5454545 0.5454545 0.5454545
-##  [547] 1.0000000 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545 0.5454545
-##  [554] 0.5454545 0.7272727 0.7272727 0.6363636 0.5454545 0.7272727 0.5454545
-##  [561] 0.8181818 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545 0.7272727
-##  [568] 0.5454545 0.7272727 0.5454545 0.6363636 0.8181818 0.7272727 0.5454545
-##  [575] 0.6363636 0.5454545 0.5454545 0.7272727 0.5454545 0.7272727 0.8181818
-##  [582] 0.5454545 0.6363636 0.5454545 0.5454545 0.7272727 0.5454545 0.8181818
-##  [589] 0.7272727 0.7272727 0.8181818 0.5454545 0.7272727 0.6363636 0.5454545
-##  [596] 0.5454545 0.7272727 0.7272727 0.6363636 0.8181818 0.7272727 0.5454545
-##  [603] 0.6363636 0.8181818 0.7272727 0.6363636 0.5454545 0.6363636 0.8181818
-##  [610] 0.5454545 0.6363636 0.6363636 0.5454545 0.7272727 0.5454545 0.5454545
-##  [617] 0.5454545 0.7272727 0.6363636 0.6363636 0.7272727 0.5454545 0.5454545
-##  [624] 0.7272727 0.7272727 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545
-##  [631] 0.5454545 0.7272727 0.5454545 0.7272727 0.6363636 0.6363636 0.5454545
-##  [638] 0.7272727 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545
-##  [645] 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545
-##  [652] 0.5454545 0.6363636 0.6363636 0.5454545 0.8181818 0.5454545 0.6666667
-##  [659] 0.5454545 0.5454545 0.7272727 0.5454545 0.5454545 0.6363636 0.6363636
-##  [666] 0.6363636 0.6363636 0.7272727 0.9090909 0.6363636 0.7272727 0.8181818
-##  [673] 1.0000000 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545 0.7272727
-##  [680] 0.5454545 0.7272727 0.7272727 0.5454545 0.7272727 0.5833333 0.5454545
-##  [687] 0.8181818 0.6363636 0.5454545 0.8181818 0.6363636 0.7272727 0.5454545
-##  [694] 0.5833333 0.5454545 0.5454545 0.8181818 0.8181818 0.8181818 0.6363636
-##  [701] 0.6363636 0.5454545 0.6363636 0.6363636 0.5454545 0.6363636 0.8181818
-##  [708] 0.5454545 0.7272727 0.5454545 0.5454545 0.8181818 0.6363636 0.7272727
-##  [715] 1.0000000 0.8181818 0.7272727 0.6363636 0.6363636 0.6363636 0.6363636
-##  [722] 0.6363636 0.5454545 0.8181818 0.6363636 0.5454545 0.5454545 0.6666667
-##  [729] 0.7272727 0.8181818 0.7272727 0.5454545 0.8181818 0.5454545 0.6363636
-##  [736] 0.7272727 0.6363636 0.5454545 0.5454545 0.5454545 0.5833333 0.7272727
-##  [743] 0.8181818 0.5454545 0.6363636 0.7272727 0.8181818 0.5454545 0.5454545
-##  [750] 0.5454545 0.6363636 0.5454545 0.7272727 0.7272727 0.6363636 0.8181818
-##  [757] 0.5454545 0.7272727 0.8181818 0.6363636 0.6363636 0.5454545 0.5454545
-##  [764] 0.5454545 0.5454545 0.6363636 0.8181818 0.7272727 0.5454545 0.7272727
-##  [771] 0.5454545 0.6363636 0.7272727 0.5454545 0.5454545 0.6363636 0.7272727
-##  [778] 0.5454545 0.6363636 0.8181818 0.5454545 0.8181818 0.6363636 0.5454545
-##  [785] 0.5454545 0.7272727 0.5454545 0.6363636 0.8181818 0.7272727 0.5454545
-##  [792] 0.7272727 0.8181818 0.6363636 0.5454545 0.7272727 0.5454545 0.5454545
-##  [799] 0.5454545 0.7272727 0.5454545 0.5454545 0.5454545 0.5454545 0.6363636
-##  [806] 0.8181818 0.7272727 0.6363636 0.6363636 0.6363636 0.5454545 0.7272727
-##  [813] 0.5454545 0.5454545 0.7272727 0.6363636 0.8181818 0.5454545 0.7272727
-##  [820] 0.6363636 0.7272727 0.5454545 0.6363636 0.5454545 0.8181818 0.6363636
-##  [827] 0.5454545 0.6363636 0.6363636 0.6363636 0.8181818 0.7272727 0.5454545
-##  [834] 0.6363636 0.7272727 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545
-##  [841] 0.5454545 0.5454545 0.5454545 0.6363636 0.5454545 0.5454545 0.6363636
-##  [848] 0.8181818 0.8181818 0.5454545 0.5454545 0.6363636 0.5454545 0.8181818
-##  [855] 0.8181818 0.8181818 0.6363636 0.6363636 0.6363636 0.6363636 0.8181818
-##  [862] 0.7272727 0.7272727 0.6363636 0.6666667 0.6363636 0.5454545 0.8181818
-##  [869] 0.5454545 0.6363636 0.7272727 0.8181818 0.6363636 0.6363636 0.5454545
-##  [876] 0.8181818 0.6363636 0.6363636 0.7272727 0.7272727 0.6363636 0.7272727
-##  [883] 0.6363636 0.5454545 0.7272727 0.6363636 0.8181818 0.6363636 0.5454545
-##  [890] 0.5454545 0.8181818 0.5454545 0.6363636 0.5454545 0.7272727 0.5454545
-##  [897] 0.7272727 0.5454545 0.5454545 0.7272727 0.5454545 0.7272727 0.7272727
-##  [904] 0.8181818 0.6363636 0.6363636 0.5454545 0.6363636 0.7272727 0.5454545
-##  [911] 0.7272727 0.5454545 0.6363636 0.6363636 0.6363636 0.5454545 0.7272727
-##  [918] 0.6363636 0.8181818 0.5454545 0.7272727 0.6363636 0.5454545 0.5454545
-##  [925] 0.5454545 0.7272727 0.6363636 0.6363636 0.6363636 0.8181818 0.5454545
-##  [932] 0.8181818 0.7272727 0.5454545 0.7272727 0.5454545 0.6363636 0.7272727
-##  [939] 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545
-##  [946] 0.5454545 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545
-##  [953] 0.7272727 0.7272727 0.9090909 0.5454545 0.5454545 0.8181818 0.6363636
-##  [960] 0.8181818 0.5454545 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545
-##  [967] 1.0000000 0.5454545 0.5454545 0.6363636 0.7272727 0.7272727 1.0000000
-##  [974] 0.6363636 0.7272727 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636
-##  [981] 0.6363636 0.5454545 0.7272727 0.6363636 0.5454545 0.7272727 0.5454545
-##  [988] 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545 0.6363636 0.7272727
-##  [995] 0.7272727 0.7272727 0.5454545 0.6363636 0.7272727 0.7272727 0.8181818
-## [1002] 0.8181818 0.9090909 0.7272727 0.5454545 0.6363636 0.7272727 0.5454545
-## [1009] 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545 0.6363636 0.5454545
-## [1016] 0.5454545 0.7272727 0.5454545 0.5454545 0.7272727 0.8181818 0.6363636
-## [1023] 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545
-## [1030] 0.5454545 0.5454545 0.6363636 0.8181818 0.7272727 0.7272727 0.6363636
-## [1037] 0.8181818 0.6363636 0.8181818 0.7272727 0.6363636 0.7272727 0.6363636
-## [1044] 0.5454545 0.8181818 0.6363636 0.5454545 0.6363636 0.7272727 0.5454545
-## [1051] 0.7272727 0.6363636 0.5454545 0.5454545 0.5454545 0.6363636 0.5454545
-## [1058] 0.5454545 0.8181818 0.5454545 0.5454545 0.5454545 0.6363636 0.5454545
-## [1065] 0.8181818 0.7272727 0.7272727 0.6363636 0.7272727 0.7272727 0.6363636
-## [1072] 0.9090909 0.5454545 0.7272727 0.5454545 0.6363636 0.5454545 0.6363636
-## [1079] 0.7272727 0.9090909 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636
-## [1086] 0.6363636 0.6363636 0.6363636 0.6363636 0.6363636 0.8181818 0.6363636
-## [1093] 0.7272727 0.5454545 0.5454545 0.8181818 0.5454545 0.5454545 0.7272727
-## [1100] 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545
-## [1107] 0.6363636 0.6666667 0.6363636 0.5454545 0.8181818 0.8181818 0.6363636
-## [1114] 0.7272727 0.7272727 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636
-## [1121] 0.8181818 0.9090909 0.8181818 0.5454545 0.5454545 0.6363636 0.5454545
-## [1128] 0.7272727 0.5454545 0.5454545 0.5454545 0.8181818 0.7272727 0.5454545
-## [1135] 0.7272727 0.8181818 0.7272727 0.6363636 0.7272727 0.6363636 0.5454545
-## [1142] 0.5454545 0.5454545 0.8181818 0.5454545 0.7272727 0.7272727 0.7272727
-## [1149] 0.6363636 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545 0.6363636
-## [1156] 0.5454545 0.5454545 0.5454545 0.6363636 0.7272727 0.7272727 0.8181818
-## [1163] 0.5454545 0.6363636 0.7272727 0.7272727 0.5454545 0.7272727 0.5454545
-## [1170] 0.7272727 0.7272727 0.7272727 0.6363636 0.7272727 1.0000000 0.7272727
-## [1177] 0.7272727 0.5454545 0.8181818 0.6363636 0.7272727 0.5454545 0.5454545
-## [1184] 0.6363636 0.5454545 0.7272727 0.7272727 0.7272727 0.5454545 0.5454545
-## [1191] 0.7272727 0.6363636 0.5454545 0.6363636 0.6363636 0.7272727 0.5454545
-## [1198] 0.5454545 0.7272727 0.7272727 0.7272727 0.8181818 0.6363636 0.5454545
-## [1205] 0.5454545 0.7272727 0.7272727 0.5454545 0.6363636 0.5454545 0.6363636
-## [1212] 0.7272727 0.7272727 0.5454545 0.7272727 0.5454545 0.8181818 0.7272727
-## [1219] 0.6363636 0.8181818 0.8181818 0.6363636 0.5454545 0.7272727 0.9090909
-## [1226] 0.5454545 0.8181818 0.6363636 0.5454545 0.7272727 0.5454545 0.5454545
-## [1233] 0.5454545 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545 0.6666667
-## [1240] 0.7272727 0.5454545 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545
-## [1247] 0.5454545 0.5454545 0.6363636 0.7272727 0.6363636 0.5454545 0.5454545
-## [1254] 0.9090909 0.7272727 0.6363636 0.5454545 0.8181818 0.6363636 0.5454545
-## [1261] 0.5454545 0.7272727 0.7272727 0.5454545 0.5454545 0.6363636 0.6363636
-## [1268] 0.6363636 0.5454545 0.7272727 0.6363636 0.5454545 0.5454545 0.8181818
-## [1275] 0.5454545 0.6363636 0.7272727 0.6363636 0.6363636 0.7272727 0.5454545
-## [1282] 1.0000000 0.6363636 0.7272727 0.7272727 0.5454545 0.6363636 0.7272727
-## [1289] 0.5454545 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636 0.8181818
-## [1296] 0.5454545 0.5454545 0.6363636 0.7272727 0.5454545 0.6363636 0.6363636
-## [1303] 0.7272727 0.5454545 0.6363636 0.5454545 0.5454545 0.7272727 0.5454545
-## [1310] 0.6363636 0.5454545 0.5454545 0.8181818 0.7272727 0.7272727 0.5454545
-## [1317] 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.5454545 0.5454545
-## [1324] 0.6363636 0.6363636 0.5454545 0.5454545 0.5454545 0.6363636 0.6363636
-## [1331] 0.5454545 0.5454545 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636
-## [1338] 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545
-## [1345] 0.5454545
+##    [1] 0.9090909 0.8181818 0.7272727 0.5454545 0.5454545 0.6363636 0.6363636
+##    [8] 0.6363636 0.5454545 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545
+##   [15] 0.6363636 0.8181818 0.6363636 0.7272727 0.5454545 0.5454545 0.5454545
+##   [22] 0.6363636 0.6363636 0.7272727 0.5454545 0.5454545 0.8181818 0.5454545
+##   [29] 0.9090909 0.5454545 0.5454545 0.6363636 0.5454545 0.7272727 0.6363636
+##   [36] 1.0000000 0.5454545 0.7272727 0.5454545 0.6363636 0.5454545 0.8181818
+##   [43] 0.7272727 0.5454545 0.5454545 0.9090909 0.5454545 0.6363636 0.6363636
+##   [50] 0.6363636 0.6363636 0.6363636 0.9090909 0.7272727 0.8181818 0.6363636
+##   [57] 0.6363636 0.7272727 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545
+##   [64] 0.5454545 0.6363636 0.5454545 0.5454545 0.6363636 0.7272727 0.6363636
+##   [71] 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.6363636 0.6363636
+##   [78] 0.5454545 0.6363636 0.6363636 0.7272727 0.5454545 0.5454545 0.6363636
+##   [85] 0.5454545 0.6363636 0.5454545 0.7272727 0.5454545 0.7272727 0.5454545
+##   [92] 0.6363636 0.8181818 0.7272727 0.7272727 0.7272727 0.5454545 0.6363636
+##   [99] 0.5454545 0.5454545 0.6363636 0.6363636 0.5454545 0.8181818 0.7272727
+##  [106] 0.7272727 0.5454545 0.7272727 0.6363636 0.7272727 0.5454545 0.6363636
+##  [113] 0.8181818 0.7272727 0.6363636 0.7272727 0.7272727 0.6363636 0.8181818
+##  [120] 0.5454545 0.7272727 0.6363636 0.7272727 0.8181818 0.5454545 0.5454545
+##  [127] 0.9090909 0.6363636 0.6363636 0.5454545 0.6363636 0.6363636 0.5454545
+##  [134] 0.7272727 0.8181818 0.5454545 0.6363636 0.6363636 0.9090909 0.5454545
+##  [141] 0.5454545 0.5454545 0.5454545 0.7272727 0.6363636 0.5454545 0.5454545
+##  [148] 0.7272727 0.5454545 0.6363636 0.8181818 0.8181818 0.7272727 0.8181818
+##  [155] 0.6363636 0.6363636 0.6363636 0.9090909 0.5454545 0.7272727 0.6363636
+##  [162] 0.8181818 0.5454545 0.5454545 0.7272727 0.7272727 0.5454545 0.7272727
+##  [169] 0.7272727 0.6363636 0.8181818 0.6363636 0.6363636 0.5454545 0.5454545
+##  [176] 0.6363636 0.5454545 0.8181818 0.8181818 0.5454545 0.5454545 0.5454545
+##  [183] 0.5454545 0.5454545 0.5454545 0.8181818 0.8181818 0.7272727 0.5454545
+##  [190] 0.6363636 0.5454545 0.8181818 0.6363636 0.7272727 0.6363636 0.5454545
+##  [197] 0.7272727 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636 0.7272727
+##  [204] 0.7272727 0.5454545 0.8181818 0.5454545 0.7272727 0.5454545 0.5454545
+##  [211] 0.8181818 0.6363636 0.6363636 0.7272727 0.6363636 0.6363636 0.5454545
+##  [218] 0.9090909 0.5454545 0.5454545 0.5454545 0.5454545 0.8181818 0.7272727
+##  [225] 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636 0.7272727 0.8181818
+##  [232] 0.6363636 0.8181818 0.8181818 0.6363636 0.7272727 0.7272727 0.5454545
+##  [239] 0.5454545 0.6363636 0.5454545 0.5454545 0.7272727 0.7272727 0.5454545
+##  [246] 0.5454545 0.7272727 0.6363636 0.7272727 0.7272727 0.5454545 0.7272727
+##  [253] 0.8181818 0.5454545 0.8181818 0.5454545 0.5454545 0.9090909 0.7272727
+##  [260] 0.6363636 0.6363636 0.6363636 0.6363636 0.6363636 0.7272727 0.7272727
+##  [267] 0.5454545 0.8181818 0.5454545 0.7272727 0.5454545 0.6363636 0.7272727
+##  [274] 0.8181818 0.8181818 0.6363636 0.6363636 0.7272727 0.5454545 0.8181818
+##  [281] 0.6363636 0.5454545 0.5454545 0.7272727 0.5454545 0.7272727 0.8181818
+##  [288] 0.8181818 0.5454545 0.7272727 0.6363636 0.7272727 0.5454545 0.6363636
+##  [295] 0.6363636 0.5454545 0.8181818 0.5454545 0.5454545 0.7272727 0.6363636
+##  [302] 0.6363636 0.6363636 0.7272727 0.5454545 0.5454545 0.5454545 0.9090909
+##  [309] 0.7272727 0.5454545 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636
+##  [316] 0.7272727 0.5454545 0.6363636 0.5454545 0.8181818 0.7272727 0.6363636
+##  [323] 0.5454545 0.7272727 0.6363636 0.5454545 0.7500000 0.6363636 0.5454545
+##  [330] 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.8181818 0.6363636
+##  [337] 0.7272727 0.5454545 0.6363636 0.7272727 1.0000000 0.6363636 0.6363636
+##  [344] 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636 0.6363636 0.5454545
+##  [351] 0.8181818 1.0000000 0.7272727 0.5454545 0.5454545 0.8181818 0.5454545
+##  [358] 0.7272727 0.5454545 0.7272727 0.8181818 0.5454545 0.6363636 0.7272727
+##  [365] 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636 0.6363636 0.6363636
+##  [372] 0.5454545 0.5454545 0.6363636 0.8181818 0.5454545 0.6363636 0.8181818
+##  [379] 0.8181818 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636 0.6363636
+##  [386] 0.5454545 0.6363636 0.7272727 0.6363636 0.6363636 0.7272727 0.5454545
+##  [393] 0.7272727 0.7272727 0.6363636 0.6363636 0.6363636 0.6363636 0.9090909
+##  [400] 0.7272727 0.5454545 0.5454545 0.5454545 0.7272727 0.6363636 0.8181818
+##  [407] 0.6363636 0.5454545 0.6363636 0.7272727 0.7272727 0.6363636 0.5454545
+##  [414] 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636 0.6363636 0.7272727
+##  [421] 0.6363636 0.5454545 0.8181818 0.9090909 0.5454545 0.7272727 0.6363636
+##  [428] 0.5454545 0.8181818 0.5454545 0.5454545 0.5454545 0.6363636 0.6363636
+##  [435] 0.8181818 0.8181818 0.6363636 0.5454545 0.6363636 0.6363636 0.6363636
+##  [442] 0.5454545 0.5454545 0.5454545 0.7272727 0.8181818 0.7272727 0.5454545
+##  [449] 0.6363636 0.8181818 0.7272727 0.6363636 0.5454545 0.5454545 0.7272727
+##  [456] 0.8181818 0.7272727 0.5454545 0.5454545 0.6363636 0.5454545 0.5454545
+##  [463] 0.6363636 0.6363636 0.6363636 0.6363636 0.7272727 0.6363636 0.5454545
+##  [470] 0.8181818 0.5454545 0.5454545 0.8181818 0.6363636 0.6363636 0.7272727
+##  [477] 0.6363636 0.5454545 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545
+##  [484] 0.6363636 0.7272727 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545
+##  [491] 0.7272727 0.5454545 0.6363636 0.8181818 0.5454545 0.5454545 0.7272727
+##  [498] 0.5454545 0.8181818 0.7272727 0.5454545 0.6363636 0.7272727 0.5454545
+##  [505] 0.7272727 0.6363636 0.6363636 0.5833333 0.5454545 0.5454545 0.5454545
+##  [512] 0.6363636 0.7272727 0.7272727 0.8181818 0.8181818 0.5454545 0.5454545
+##  [519] 0.5454545 0.5454545 0.6363636 0.6363636 0.5454545 0.7272727 0.7272727
+##  [526] 0.6363636 0.5454545 0.7272727 0.9090909 0.7272727 0.6363636 0.9090909
+##  [533] 0.5454545 0.6363636 0.6363636 0.5454545 0.5454545 0.6363636 0.7272727
+##  [540] 0.5454545 0.6363636 0.5454545 0.8181818 0.6363636 0.6363636 0.7272727
+##  [547] 0.5454545 0.7272727 0.6363636 0.6363636 0.6363636 0.9090909 0.5454545
+##  [554] 0.6363636 0.5454545 0.6363636 0.8181818 0.6363636 0.6363636 0.7272727
+##  [561] 0.7272727 0.7272727 0.7272727 0.7272727 0.5454545 0.7272727 0.7272727
+##  [568] 0.7272727 0.7272727 0.5454545 0.6363636 0.6363636 0.6363636 0.8181818
+##  [575] 0.8181818 0.6363636 0.5454545 0.8181818 0.5454545 0.5454545 0.6363636
+##  [582] 0.7272727 0.7272727 0.6363636 0.5454545 1.0000000 0.5454545 0.6363636
+##  [589] 0.8181818 0.6363636 0.7272727 0.5454545 0.7272727 0.6363636 0.7272727
+##  [596] 0.5454545 0.7272727 0.5454545 0.7272727 0.5454545 0.8181818 0.5454545
+##  [603] 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.7272727 0.5454545
+##  [610] 0.6363636 0.5454545 0.8181818 0.5454545 0.6363636 0.7272727 0.5454545
+##  [617] 0.6363636 0.6363636 0.7272727 0.8181818 0.7272727 0.5454545 0.5454545
+##  [624] 0.6363636 0.8181818 0.6363636 0.8181818 0.8181818 0.6363636 0.7272727
+##  [631] 0.7272727 0.5454545 0.8181818 0.5454545 0.9090909 0.5454545 0.7272727
+##  [638] 0.7272727 0.5454545 0.6363636 0.8181818 0.5454545 0.8181818 0.5454545
+##  [645] 0.6363636 0.8181818 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545
+##  [652] 0.6363636 0.5454545 0.6363636 0.8181818 0.5454545 0.6363636 0.5454545
+##  [659] 0.6363636 0.7272727 0.5454545 0.5454545 0.7272727 0.7272727 0.5454545
+##  [666] 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.9090909 0.7272727
+##  [673] 0.5454545 0.7272727 0.5454545 0.6363636 0.5454545 0.5454545 0.7272727
+##  [680] 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545 0.6363636 0.6363636
+##  [687] 0.7272727 0.5454545 0.8181818 0.7272727 0.8181818 0.7272727 0.9090909
+##  [694] 0.6363636 0.5454545 0.6363636 0.5454545 0.9090909 0.5454545 0.6363636
+##  [701] 0.6363636 0.8181818 0.8181818 0.7272727 0.6363636 0.7272727 0.5454545
+##  [708] 0.5454545 0.6363636 0.7272727 1.0000000 0.7272727 0.5454545 0.7272727
+##  [715] 0.7272727 0.6363636 0.8181818 0.5454545 0.7272727 0.7272727 0.5454545
+##  [722] 0.5454545 0.5454545 0.6363636 0.5454545 0.5454545 0.8181818 0.8181818
+##  [729] 0.5454545 0.5454545 0.7272727 0.7272727 0.9090909 0.7272727 0.7272727
+##  [736] 0.6363636 0.9090909 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545
+##  [743] 0.6363636 0.7272727 0.5454545 0.6363636 0.6363636 0.6363636 0.6363636
+##  [750] 0.7272727 0.8181818 0.6363636 0.8181818 0.6363636 0.6363636 0.7272727
+##  [757] 0.5454545 0.6363636 0.7272727 0.5454545 0.5454545 0.6363636 0.7272727
+##  [764] 0.7272727 0.5454545 0.6363636 0.5454545 0.6363636 0.7272727 0.6363636
+##  [771] 0.8181818 0.5454545 0.8181818 0.6363636 0.7272727 0.6363636 0.7272727
+##  [778] 0.6363636 0.7272727 0.6363636 0.5454545 0.6363636 0.6363636 0.6363636
+##  [785] 0.6363636 0.8181818 0.6363636 0.5454545 0.8181818 0.7272727 0.8181818
+##  [792] 0.5454545 0.5454545 0.9090909 0.5454545 0.9090909 0.7272727 0.5454545
+##  [799] 0.5454545 0.6363636 0.5454545 0.6363636 0.5454545 0.5454545 0.6363636
+##  [806] 0.7272727 0.6363636 0.5454545 0.5454545 0.5833333 0.5454545 0.7272727
+##  [813] 0.6363636 0.7272727 0.7272727 0.5454545 0.6363636 0.5454545 0.6363636
+##  [820] 0.8181818 0.7272727 0.5454545 0.5454545 0.8181818 0.8181818 0.5454545
+##  [827] 0.6363636 0.6363636 0.6363636 0.5454545 0.5454545 0.6363636 0.7272727
+##  [834] 0.7272727 0.5454545 0.6363636 0.5454545 0.7272727 0.5454545 0.5454545
+##  [841] 0.6363636 0.5454545 0.8181818 0.5454545 0.5454545 0.8181818 0.8181818
+##  [848] 0.9090909 0.6363636 0.5454545 0.7272727 0.6363636 0.5454545 0.7272727
+##  [855] 0.5454545 0.7272727 0.6363636 0.6363636 0.6363636 0.8181818 0.6363636
+##  [862] 0.7272727 0.5454545 0.6363636 0.8181818 0.5454545 0.7272727 0.7272727
+##  [869] 0.6363636 0.5454545 0.5454545 0.6363636 0.5454545 0.8181818 0.6363636
+##  [876] 0.5454545 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636 0.6363636
+##  [883] 0.5454545 0.8181818 0.9090909 0.6363636 0.6363636 0.8181818 0.5454545
+##  [890] 0.5454545 0.7272727 0.6363636 0.7272727 0.6363636 0.6363636 0.6363636
+##  [897] 0.6363636 0.9090909 0.6363636 0.6363636 0.6363636 0.6363636 0.5454545
+##  [904] 0.7272727 0.7272727 0.6363636 0.6363636 0.6363636 0.5454545 0.7272727
+##  [911] 0.6363636 0.8181818 0.5454545 0.8181818 0.7272727 0.8181818 0.6363636
+##  [918] 0.5454545 0.5454545 0.6363636 0.6363636 0.6363636 0.8181818 0.7272727
+##  [925] 0.5454545 0.5454545 0.6363636 0.8181818 0.5454545 0.8181818 0.5454545
+##  [932] 0.6363636 0.6363636 0.8181818 0.7272727 0.5454545 0.6363636 0.7272727
+##  [939] 0.5454545 0.7272727 0.6363636 0.6363636 0.5454545 0.6363636 0.6363636
+##  [946] 0.5454545 0.7272727 0.5454545 0.8181818 0.7272727 0.5454545 0.5454545
+##  [953] 0.8181818 0.5454545 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636
+##  [960] 0.8181818 0.7272727 0.8181818 0.7272727 0.7272727 0.8181818 0.6363636
+##  [967] 0.7272727 0.6363636 0.7272727 0.6363636 0.7272727 0.5454545 0.6363636
+##  [974] 0.7272727 0.5454545 0.5454545 0.8181818 0.6363636 0.5454545 0.6363636
+##  [981] 0.6363636 0.6363636 0.6363636 0.5454545 0.5454545 0.6363636 0.9090909
+##  [988] 0.9090909 0.7272727 0.5454545 0.6363636 0.7272727 0.6363636 0.8181818
+##  [995] 1.0000000 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.5454545
+## [1002] 1.0000000 0.5454545 0.5454545 0.7272727 0.5454545 0.5454545 0.5454545
+## [1009] 0.5454545 0.6363636 0.5454545 0.5454545 0.5454545 0.5454545 0.5454545
+## [1016] 0.6363636 0.5454545 0.9090909 0.5454545 0.6363636 0.5454545 0.5454545
+## [1023] 0.6363636 0.5454545 0.6363636 0.5454545 0.7272727 0.7272727 0.5454545
+## [1030] 0.5454545 0.6363636 0.5454545 0.6363636 0.8181818 0.7272727 0.5454545
+## [1037] 0.5454545 0.6363636 0.6363636 0.7272727 0.9090909 0.7272727 0.5454545
+## [1044] 0.5454545 0.6363636 0.6363636 0.6363636 0.6363636 0.7272727 0.8181818
+## [1051] 0.7272727 0.6363636 0.5454545 0.7272727 0.6363636 0.5454545 0.6363636
+## [1058] 0.5454545 0.5454545 0.6363636 0.6363636 0.8181818 0.6363636 0.5454545
+## [1065] 0.8181818 0.6363636 0.6363636 0.7272727 0.6363636 0.7272727 0.5454545
+## [1072] 0.8181818 0.6363636 0.7272727 0.6363636 0.5454545 0.7272727 0.5454545
+## [1079] 0.6363636 0.6363636 0.6363636 0.7272727 0.5454545 0.6363636 0.6363636
+## [1086] 0.5454545 0.5454545 0.7272727 0.6363636 0.6363636 0.8181818 0.7272727
+## [1093] 0.7272727 0.5454545 0.7272727 0.5454545 0.5454545 0.5454545 0.6363636
+## [1100] 0.8181818 0.7272727 0.8181818 0.5454545 0.5454545 0.5454545 0.5454545
+## [1107] 0.8181818 0.5454545 0.7272727 0.5454545 0.6363636 0.7272727 0.6363636
+## [1114] 0.8181818 0.6363636 0.7272727 0.5454545 0.7272727 0.7272727 0.5454545
+## [1121] 0.6363636 0.5454545 0.6363636 0.6363636 0.6363636 0.6363636 0.5454545
+## [1128] 0.5454545 0.6363636 0.6363636 0.5454545 0.8181818 0.6363636 0.6363636
+## [1135] 0.6363636 0.6363636 0.8181818 0.6363636 0.5454545 0.5454545 0.8181818
+## [1142] 0.8181818 0.7272727 0.7272727 0.7272727 0.6363636 0.8181818 0.9090909
+## [1149] 0.6363636 0.6363636 0.8181818 0.9090909 0.6363636 0.5454545 0.6363636
+## [1156] 0.5454545 0.8181818 0.7272727 0.8181818 0.7272727 0.7272727 0.5454545
+## [1163] 0.7272727 0.5454545 0.6363636 0.8181818 0.5454545 0.5454545 0.9090909
+## [1170] 0.7272727 0.9090909 0.8181818 0.5454545 0.9090909 0.7272727 0.6363636
+## [1177] 0.5454545 0.7272727 0.6363636 0.7272727 0.6363636 0.7272727 0.6363636
+## [1184] 0.6363636 0.9090909 0.6363636 0.6363636 0.6363636 0.6363636 0.8181818
+## [1191] 0.5454545 0.7272727 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636
+## [1198] 0.8181818 0.7272727 0.7272727 0.6363636 0.8181818 0.5454545 0.5454545
+## [1205] 0.5454545 1.0000000 0.7272727 0.7272727 0.6363636 0.7272727 0.5454545
+## [1212] 0.8181818 0.7272727 0.6363636 0.7272727 0.5454545 0.6363636 0.6363636
+## [1219] 0.7272727 0.8181818 0.7272727 0.9090909 0.8181818 0.5454545 0.5454545
+## [1226] 0.7272727 0.7272727 0.9090909 0.6363636 0.5454545 0.8181818 0.6363636
+## [1233] 0.6363636 0.5833333 0.6363636 0.5454545 0.5454545 0.6363636 0.7272727
+## [1240] 0.6363636 0.9090909 0.5454545 0.5454545 0.5454545 0.8181818 0.6363636
+## [1247] 0.5454545 0.6363636 0.6363636 0.7272727 0.7272727 0.6363636 0.7272727
+## [1254] 0.7272727 0.7272727 0.6363636 0.9090909 0.8181818 0.9090909 0.7272727
+## [1261] 0.6363636 0.5454545 0.5454545 0.6363636 0.9090909 0.5454545 0.5454545
+## [1268] 0.7272727 0.6363636 0.7272727 0.7272727 0.7272727 0.6363636 0.6363636
+## [1275] 0.6363636 0.5454545 0.7272727 0.5454545 1.0000000 1.0000000 0.5454545
+## [1282] 0.5454545 0.5454545 0.9090909 0.5454545 0.6363636 0.6363636 0.5454545
+## [1289] 0.7272727 0.5454545 0.9090909 0.7272727 0.6363636 0.6363636 0.6363636
+## [1296] 0.6363636 0.7272727 0.6363636 0.8181818 0.6363636 0.6363636 0.5454545
+## [1303] 0.5454545 0.7272727 0.6363636 0.6363636 0.7272727 0.6363636 0.8181818
+## [1310] 0.5454545 1.0000000 0.6363636 0.6363636 0.5454545 0.5454545 0.8181818
+## [1317] 0.7272727 0.5454545 0.5454545 0.7272727 0.7272727 0.7272727 0.5454545
+## [1324] 0.7272727 0.5454545 0.6363636 0.7272727 0.5454545 0.6363636 0.6363636
+## [1331] 0.5454545 0.6363636 0.8181818 0.5454545 0.6363636 0.8181818 0.6363636
+## [1338] 0.5454545 0.6363636 0.8181818 0.7272727 0.7272727 0.6363636 0.7272727
+## [1345] 0.7272727 0.5454545 0.9090909 0.7272727 0.5454545 0.5454545 0.6363636
+## [1352] 0.6363636 0.6363636 0.5454545 0.7272727 0.5454545 0.5454545 0.5454545
+## [1359] 0.6363636 0.5454545 0.6363636 0.6363636 0.6363636 0.7272727 0.6363636
+## [1366] 0.5454545 0.5454545 0.5454545 0.7272727 0.5454545 0.7272727 0.6363636
+## [1373] 0.7272727 0.6363636 0.6363636 0.5454545 0.7272727 0.6363636 0.6363636
+## [1380] 0.5454545 0.7272727 0.8181818 0.5454545 0.6363636 0.6363636 0.8181818
+## [1387] 0.9090909 0.7272727 0.5454545 0.6363636 0.7272727 0.7272727 0.6363636
+## [1394] 0.6363636 0.5454545 0.5454545 0.9090909 0.5454545 0.6363636 0.5454545
+## [1401] 0.7272727 0.7272727 0.7272727 0.5454545 0.5454545 0.5454545 0.5454545
+## [1408] 0.7272727 0.5454545 0.6363636 0.5454545 0.7272727 0.7272727 0.7272727
+## [1415] 0.6363636 0.6363636 0.8181818 0.6363636 0.5454545 0.9090909 0.6363636
+## [1422] 0.5454545 0.7272727 0.7272727 0.8181818 0.6363636 0.9090909 0.8181818
+## [1429] 0.5454545 0.5454545 0.8181818 0.5454545 0.7272727 0.5454545 0.7272727
+## [1436] 0.6363636 0.6363636 0.6363636 0.8181818 0.8181818 0.7272727 0.6363636
+## [1443] 0.5454545 0.5454545 0.8181818 0.6363636 0.8181818 0.7272727 0.5454545
+## [1450] 0.9090909 0.8181818 0.5454545 0.5454545 0.7272727 0.7272727 0.6363636
+## [1457] 0.8181818 0.6363636 0.9090909 0.5454545 0.8181818 0.8181818 0.5454545
+## [1464] 0.7272727 0.8181818 0.8181818 0.7272727 0.5454545 0.5454545 0.7272727
+## [1471] 0.6363636 0.7272727 0.6363636 0.5454545 0.5454545 0.8181818 0.6363636
+## [1478] 0.5454545 0.5454545 0.6363636 0.5454545 0.6363636 0.7272727 0.7272727
+## [1485] 0.8181818 0.6363636 0.5454545 0.5454545 0.5454545 0.9090909 0.7272727
+## [1492] 0.6363636 0.5454545 0.5454545 0.8181818 0.6363636 0.7272727 0.5454545
+## [1499] 0.5454545 0.5454545 0.9090909 0.6363636 0.7272727 0.5454545 0.7272727
+## [1506] 0.7272727 0.9090909 0.5454545 0.6363636 0.6363636 0.9090909 0.7272727
+## [1513] 0.5454545 0.8181818 0.5454545 0.8181818 0.7272727 0.9090909 0.5454545
+## [1520] 0.7272727 0.8181818 0.7272727 0.9090909 0.7272727 0.7272727 0.5454545
+## [1527] 0.7272727 0.8181818 0.5454545 0.7272727 0.7272727 0.6363636
 ## Levels: Blue Red</code></pre>
 </div>
 <div id="evaluate-model" class="section level3">
@@ -1838,30 +1965,34 @@ confusionMatrix(factor(knn_predict_winner, levels = c(&quot;Red&quot;, &quot;Blu
 ## 
 ##           Reference
 ## Prediction Red Blue
-##       Red  571  343
-##       Blue 210  221
-##                                          
-##                Accuracy : 0.5888         
-##                  95% CI : (0.562, 0.6153)
-##     No Information Rate : 0.5807         
-##     P-Value [Acc &gt; NIR] : 0.2812         
-##                                          
-##                   Kappa : 0.1271         
-##                                          
-##  Mcnemar&#39;s Test P-Value : 1.986e-08      
-##                                          
-##             Sensitivity : 0.7311         
-##             Specificity : 0.3918         
-##          Pos Pred Value : 0.6247         
-##          Neg Pred Value : 0.5128         
-##              Prevalence : 0.5807         
-##          Detection Rate : 0.4245         
-##    Detection Prevalence : 0.6796         
-##       Balanced Accuracy : 0.5615         
-##                                          
-##        &#39;Positive&#39; Class : Red            
+##       Red  647  354
+##       Blue 244  287
+##                                           
+##                Accuracy : 0.6097          
+##                  95% CI : (0.5847, 0.6342)
+##     No Information Rate : 0.5816          
+##     P-Value [Acc &gt; NIR] : 0.01365         
+##                                           
+##                   Kappa : 0.1782          
+##                                           
+##  Mcnemar&#39;s Test P-Value : 8.298e-06       
+##                                           
+##             Sensitivity : 0.7262          
+##             Specificity : 0.4477          
+##          Pos Pred Value : 0.6464          
+##          Neg Pred Value : 0.5405          
+##              Prevalence : 0.5816          
+##          Detection Rate : 0.4223          
+##    Detection Prevalence : 0.6534          
+##       Balanced Accuracy : 0.5869          
+##                                           
+##        &#39;Positive&#39; Class : Red             
 ## </code></pre>
 </div>
+</div>
+<div id="exporting-relevant-elements" class="section level2">
+<h2>Exporting Relevant Elements</h2>
+<pre class="r"><code>saveRDS(knn_prob_winner, file = &quot;knn_prob.rds&quot;)</code></pre>
 </div>
 </div>
 
@@ -1900,6 +2031,11 @@ $(document).ready(function () {
 </script>
 
 <!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
 
 <script>
 $(document).ready(function ()  {

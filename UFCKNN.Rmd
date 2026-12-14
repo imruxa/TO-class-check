@@ -69,3 +69,7 @@ library(caret)
 confusionMatrix(factor(knn_predict_winner, levels = c("Red", "Blue")), factor(test_y, levels = c("Red", "Blue")), positive = "Red")
 ```
 
+## Exporting Relevant Elements
+```{r}
+saveRDS(knn_prob_winner, file = "knn_prob.rds")
+```
