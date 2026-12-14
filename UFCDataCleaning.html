@@ -1996,6 +1996,11 @@ ufc_model$R_Pound.for.Pound_rank &lt;- NULL
 ufc_model$B_Pound.for.Pound_rank2 &lt;- ifelse(is.na(ufc_model$B_Pound.for.Pound_rank), 0, 1)
 ufc_model$B_Pound.for.Pound_rank &lt;- NULL
 
+# Reformatting winner
+
+ufc_model$redwin &lt;- as.factor(ifelse(ufc_model$Winner == &quot;Red&quot;, 1, 0))
+ufc_model$Winner &lt;- NULL
+
 # View the newly cleaned dataset
 str(ufc_model)</code></pre>
 <pre><code>## &#39;data.frame&#39;:    7177 obs. of  70 variables:
@@ -2003,7 +2008,6 @@ str(ufc_model)</code></pre>
 ##  $ B_odds                       : num  102 -158 550 -320 124 118 220 210 -122 -113 ...
 ##  $ R_ev                         : num  76.9 124 11.1 235 63.3 ...
 ##  $ B_ev                         : num  102 63.3 550 31.2 124 ...
-##  $ Winner                       : Factor w/ 4 levels &quot;Blue&quot;,&quot;Draw&quot;,..: 1 4 4 1 1 4 1 1 1 4 ...
 ##  $ title_bout                   : Factor w/ 2 levels &quot;False&quot;,&quot;True&quot;: 1 1 1 1 1 1 1 1 1 1 ...
 ##  $ weight_class                 : Factor w/ 13 levels &quot;Bantamweight&quot;,..: 8 12 9 3 8 7 7 7 5 12 ...
 ##  $ gender                       : Factor w/ 2 levels &quot;FEMALE&quot;,&quot;MALE&quot;: 2 1 2 2 2 2 2 2 2 1 ...
@@ -2068,7 +2072,8 @@ str(ufc_model)</code></pre>
 ##  $ R_Flyweight_rank2            : num  0 0 0 0 0 0 0 0 0 0 ...
 ##  $ B_Flyweight_rank2            : num  0 0 0 0 0 0 0 0 0 0 ...
 ##  $ R_Pound.for.Pound_rank2      : num  0 0 0 0 0 0 0 0 0 0 ...
-##  $ B_Pound.for.Pound_rank2      : num  0 0 0 0 0 0 0 0 0 0 ...</code></pre>
+##  $ B_Pound.for.Pound_rank2      : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ redwin                       : Factor w/ 2 levels &quot;0&quot;,&quot;1&quot;: 1 2 2 1 1 2 1 1 1 2 ...</code></pre>
 <pre class="r"><code>summary(ufc_model)</code></pre>
 <pre><code>##      R_odds            B_odds           R_ev               B_ev         
 ##  Min.   :-2100.0   Min.   :-2200   Min.   :   4.762   Min.   :   4.545  
@@ -2078,22 +2083,22 @@ str(ufc_model)</code></pre>
 ##  3rd Qu.:  130.0   3rd Qu.:  215   3rd Qu.: 130.000   3rd Qu.: 215.000  
 ##  Max.   : 1100.0   Max.   : 1300   Max.   :1100.000   Max.   :1300.000  
 ##  NA&#39;s   :240       NA&#39;s   :239     NA&#39;s   :240        NA&#39;s   :239       
-##         Winner     title_bout              weight_class     gender    
-##  Blue      :3024   False:6847   Lightweight      :1160   FEMALE: 894  
-##  Draw      :   5   True : 330   Welterweight     :1097   MALE  :6283  
-##  No Contest:   3                Middleweight     : 873                
-##  Red       :4145                Featherweight    : 833                
-##                                 Bantamweight     : 753                
-##                                 Light Heavyweight: 551                
-##                                 (Other)          :1910                
-##  no_of_rounds B_current_lose_streak B_current_win_streak     B_draw       
-##  3:6495       Min.   :0.000         Min.   : 0.000       Min.   :0.00000  
-##  4:  21       1st Qu.:0.000         1st Qu.: 0.000       1st Qu.:0.00000  
-##  5: 661       Median :0.000         Median : 0.000       Median :0.00000  
-##               Mean   :0.503         Mean   : 1.002       Mean   :0.02592  
-##               3rd Qu.:1.000         3rd Qu.: 1.000       3rd Qu.:0.00000  
-##               Max.   :6.000         Max.   :15.000       Max.   :2.00000  
-##                                                                           
+##  title_bout              weight_class     gender     no_of_rounds
+##  False:6847   Lightweight      :1160   FEMALE: 894   3:6495      
+##  True : 330   Welterweight     :1097   MALE  :6283   4:  21      
+##               Middleweight     : 873                 5: 661      
+##               Featherweight    : 833                             
+##               Bantamweight     : 753                             
+##               Light Heavyweight: 551                             
+##               (Other)          :1910                             
+##  B_current_lose_streak B_current_win_streak     B_draw       
+##  Min.   :0.000         Min.   : 0.000       Min.   :0.00000  
+##  1st Qu.:0.000         1st Qu.: 0.000       1st Qu.:0.00000  
+##  Median :0.000         Median : 0.000       Median :0.00000  
+##  Mean   :0.503         Mean   : 1.002       Mean   :0.02592  
+##  3rd Qu.:1.000         3rd Qu.: 1.000       3rd Qu.:0.00000  
+##  Max.   :6.000         Max.   :15.000       Max.   :2.00000  
+##                                                              
 ##  B_longest_win_streak    B_losses      B_total_rounds_fought
 ##  Min.   : 0.000       Min.   : 0.000   Min.   :  0.00       
 ##  1st Qu.: 0.000       1st Qu.: 0.000   1st Qu.:  3.00       
@@ -2230,13 +2235,13 @@ str(ufc_model)</code></pre>
 ##  3rd Qu.:0.00000      3rd Qu.:0.00000      3rd Qu.:0.00000   3rd Qu.:0.00000  
 ##  Max.   :1.00000      Max.   :1.00000      Max.   :1.00000   Max.   :1.00000  
 ##                                                                               
-##  R_Pound.for.Pound_rank2 B_Pound.for.Pound_rank2
-##  Min.   :0.00000         Min.   :0.00000        
-##  1st Qu.:0.00000         1st Qu.:0.00000        
-##  Median :0.00000         Median :0.00000        
-##  Mean   :0.04027         Mean   :0.01129        
-##  3rd Qu.:0.00000         3rd Qu.:0.00000        
-##  Max.   :1.00000         Max.   :1.00000        
+##  R_Pound.for.Pound_rank2 B_Pound.for.Pound_rank2 redwin  
+##  Min.   :0.00000         Min.   :0.00000         0:3032  
+##  1st Qu.:0.00000         1st Qu.:0.00000         1:4145  
+##  Median :0.00000         Median :0.00000                 
+##  Mean   :0.04027         Mean   :0.01129                 
+##  3rd Qu.:0.00000         3rd Qu.:0.00000                 
+##  Max.   :1.00000         Max.   :1.00000                 
 ## </code></pre>
 <pre class="r"><code># Need to equalize scales of numeric variables so that they have equivalent impact on distance in distance-based models like KNN, SVM, and ANN
 ufc_model_df &lt;- as.data.frame(model.matrix(~ . -1, data = ufc_model))
@@ -2258,8 +2263,8 @@ If our models have higher percentages, then they are better than simple
 chance.</p>
 <pre class="r"><code>red_wins &lt;- ufc_model[ufc_model$Winner == &quot;Red&quot;, ]
 red_win_percent &lt;- nrow(red_wins) / nrow(ufc_model)</code></pre>
-<p>Red wins 4145 matches out of 7177 matches, resulting in a win rate of
-57.7539362%, or. 57.8%.</p>
+<p>Red wins 0 matches out of 7177 matches, resulting in a win rate of
+0%, or. 57.8%.</p>
 </div>
 </div>
 

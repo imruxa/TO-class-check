@@ -51,7 +51,7 @@ Once we had our data prepared to train models, we created six different 1st leve
 
 **The code for this section can be found in UFCLogisticRegression.Rmd.**
 
-We first built a logistic regression model on the cleaned dataset. It had an accuracy of 67% with a Kappa of 0.3102. It's worth noting that when predicting Blue wins, the model has much lower specificity (0.56) than when predicting Red wins (0.75) This means that the model struggles to see blue wins coming more than red wins. This intuitively makes sense, as red fighters tend to be higher ranked, so blue victories are normally upsets.
+We first built a logistic regression model on the cleaned dataset. It had an accuracy of 66% with a Kappa of 0.29. It's worth noting that when predicting Blue wins, the model has much lower specificity (0.5) than when predicting Red wins (0.78) This means that the model struggles to see blue wins coming more than red wins. This intuitively makes sense, as red fighters tend to be higher ranked, so blue victories are normally upsets.
 
 ### KNN
 
@@ -69,7 +69,7 @@ For the sake of our computers, we built our ANN model with only 5 layers. It has
 
 **The code for this section can be found in UFCSVM.Rmd.**
 
-Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and a Kappa of 0.28. Its sensitivity and specificity values fall roughly in line with the rest of the models.
+Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and a Kappa of 0.29. Its sensitivity and specificity values fall roughly in line with the rest of the models.
 
 ### Decision Tree
 

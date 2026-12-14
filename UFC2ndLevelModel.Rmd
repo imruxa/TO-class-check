@@ -13,26 +13,38 @@ knitr::opts_chunk$set(echo = TRUE)
 
 ```{r}
 #dt.pred <- read.rds("dt.pred.rds")
-ann.pred <- readRDS(ann.pred.rds)
-glm.pred <- readRDS(glm.pred.rds)
-knn.pred <- readRDS(knn.pred.rds)
-rf.pred <- readRDS(rf.pred.rds)
-svm.pred <- readRDS(svm.pred.rds)
+ann.pred <- readRDS("ann.pred.rds")
+glm.pred <- readRDS("glm.pred.rds")
+knn.pred <- readRDS("knn_prob.rds")
+rf.pred <- readRDS("rf.pred.rds")
+svm.pred <- readRDS("svm.pred.rds")
 ufc_model <- readRDS("ufc_model.rds")
+
+summary(ann.pred)
+str(ann.pred)
+summary(glm.pred)
+str(glm.pred)
+summary(knn.pred)
+str(knn.pred)
+summary(rf.pred)
+str(rf.pred)
+summary(svm.pred)
+str(svm.pred)
+
 ```
 
 ## Building Dataframe
 
 ```{r}
-combine <- data.frame(
-  ann = c(ann.pred),
-#  dt = c(dt.pred),
-  glm = c(glm.pred),
-  knn = c(knn.pred),
-  rf = c(rf.pred),
-  svm = c(svm.pred),
-  ufc_data = c(as.factor(test_data$WinerRed))
-)
+# combine <- data.frame(
+#   ann = c(ann.pred),
+# #  dt = c(dt.pred),
+#   glm = c(glm.pred),
+#   knn = c(knn.pred),
+#   rf = c(rf.pred),
+#   svm = c(svm.pred),
+#   results = c(as.factor(ufc_model$WinnerRed))
+# )
 
 ```
 

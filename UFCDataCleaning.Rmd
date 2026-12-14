@@ -160,6 +160,11 @@ ufc_model$R_Pound.for.Pound_rank <- NULL
 ufc_model$B_Pound.for.Pound_rank2 <- ifelse(is.na(ufc_model$B_Pound.for.Pound_rank), 0, 1)
 ufc_model$B_Pound.for.Pound_rank <- NULL
 
+# Reformatting winner
+
+ufc_model$redwin <- as.factor(ifelse(ufc_model$Winner == "Red", 1, 0))
+ufc_model$Winner <- NULL
+
 # View the newly cleaned dataset
 str(ufc_model)
 summary(ufc_model)

@@ -1586,7 +1586,7 @@ border-radius: 0px;
 model to predict the winners of UFC fights.</p>
 <div id="preparation" class="section level3">
 <h3>Preparation</h3>
-<pre class="r"><code>ufc_model &lt;- readRDS(&quot;ufc_model.rds&quot;) # Read in dataset from MainUFCProject.Rmd (Main) file
+<pre class="r"><code>ufc_model &lt;- readRDS(&quot;scaled_ufc_model.rds&quot;)
 
 # Split the dataset
 ratio &lt;- 0.7
@@ -1598,112 +1598,112 @@ ufc_test  &lt;- ufc_model[-train_rows, ]</code></pre>
 <div id="make-model" class="section level3">
 <h3>Make Model</h3>
 <pre class="r"><code>glm_model &lt;- glm(
-    Winner ~ ., data = ufc_train, family = binomial)
+    redwin1 ~ ., data = ufc_train, family = binomial)
 summary(glm_model)</code></pre>
 <pre><code>## 
 ## Call:
-## glm(formula = Winner ~ ., family = binomial, data = ufc_train)
+## glm(formula = redwin1 ~ ., family = binomial, data = ufc_train)
 ## 
 ## Coefficients: (3 not defined because of singularities)
-##                                     Estimate Std. Error z value Pr(&gt;|z|)   
-## (Intercept)                       -2.256e+00  2.189e+00  -1.031  0.30274   
-## R_odds                            -3.572e-04  7.487e-04  -0.477  0.63330   
-## B_odds                            -3.829e-04  7.800e-04  -0.491  0.62352   
-## R_ev                              -3.067e-03  1.475e-03  -2.080  0.03755 * 
-## B_ev                               3.358e-03  1.196e-03   2.809  0.00498 **
-## title_boutTrue                    -1.854e-01  3.195e-01  -0.580  0.56173   
-## weight_classCatch Weight          -3.245e-01  4.390e-01  -0.739  0.45979   
-## weight_classFeatherweight          1.212e-02  2.079e-01   0.058  0.95351   
-## weight_classFlyweight             -4.771e-02  2.726e-01  -0.175  0.86107   
-## weight_classHeavyweight            5.857e-01  9.477e-01   0.618  0.53655   
-## weight_classLight Heavyweight      1.660e-01  6.099e-01   0.272  0.78548   
-## weight_classLightweight            1.407e-01  2.439e-01   0.577  0.56401   
-## weight_classMiddleweight          -4.774e-02  4.582e-01  -0.104  0.91701   
-## weight_classWelterweight           5.000e-03  3.436e-01   0.015  0.98839   
-## weight_classWomen&#39;s Bantamweight  -1.006e-01  3.405e-01  -0.295  0.76764   
-## weight_classWomen&#39;s Featherweight -9.119e-01  7.177e-01  -1.270  0.20391   
-## weight_classWomen&#39;s Flyweight      1.730e-01  2.941e-01   0.588  0.55651   
-## weight_classWomen&#39;s Strawweight    5.220e-02  3.223e-01   0.162  0.87135   
-## genderMALE                                NA         NA      NA       NA   
-## no_of_rounds4                      2.211e-01  7.542e-01   0.293  0.76943   
-## no_of_rounds5                     -2.381e-01  2.127e-01  -1.120  0.26291   
-## B_current_lose_streak              5.818e-03  6.454e-02   0.090  0.92816   
-## B_current_win_streak              -5.839e-02  3.799e-02  -1.537  0.12429   
-## B_draw                            -3.525e-01  2.406e-01  -1.465  0.14299   
-## B_longest_win_streak               4.576e-02  4.836e-02   0.946  0.34400   
-## B_losses                          -2.334e-02  5.060e-02  -0.461  0.64461   
-## B_total_rounds_fought             -1.010e-03  1.383e-02  -0.073  0.94181   
-## B_total_title_bouts                2.496e-02  5.074e-02   0.492  0.62278   
-## B_wins                             6.429e-04  4.462e-02   0.014  0.98850   
-## B_Height_cms                      -9.708e-04  1.005e-02  -0.097  0.92304   
-## B_Reach_cms                        5.047e-03  6.912e-03   0.730  0.46530   
-## B_Weight_lbs                      -9.033e-03  6.046e-03  -1.494  0.13517   
-## R_current_lose_streak             -6.748e-03  5.778e-02  -0.117  0.90702   
-## R_current_win_streak               1.815e-02  3.189e-02   0.569  0.56926   
-## R_draw                            -1.987e-01  1.832e-01  -1.085  0.27795   
-## R_longest_win_streak               1.426e-02  3.954e-02   0.361  0.71830   
-## R_losses                          -1.048e-02  4.097e-02  -0.256  0.79811   
-## R_total_rounds_fought             -2.860e-03  1.057e-02  -0.270  0.78680   
-## R_total_title_bouts               -7.941e-03  3.450e-02  -0.230  0.81796   
-## R_wins                             2.120e-02  3.589e-02   0.591  0.55469   
-## R_Height_cms                      -4.949e-03  1.065e-02  -0.465  0.64208   
-## R_Reach_cms                        1.432e-02  8.180e-03   1.750  0.08007 . 
-## R_Weight_lbs                       6.553e-03  6.359e-03   1.031  0.30275   
-## R_age                             -2.095e-02  1.183e-02  -1.771  0.07653 . 
-## B_age                              2.409e-02  1.163e-02   2.072  0.03828 * 
-## better_rankBlue                    1.591e-01  4.438e-01   0.358  0.71999   
-## better_rankneither                -4.369e-02  1.656e-01  -0.264  0.79193   
-## better_rankRed                     1.348e+00  6.950e-01   1.940  0.05236 . 
-## finish_round                      -9.879e-03  6.248e-02  -0.158  0.87437   
-## r_dec_odds                        -4.595e-04  2.375e-04  -1.935  0.05300 . 
-## b_dec_odds                         5.000e-04  2.282e-04   2.192  0.02841 * 
-## r_sub_odds                        -5.318e-05  6.074e-05  -0.876  0.38122   
-## b_sub_odds                         6.604e-05  5.559e-05   1.188  0.23489   
-## r_ko_odds                         -1.945e-06  8.931e-05  -0.022  0.98263   
-## b_ko_odds                          1.351e-05  8.579e-05   0.158  0.87483   
-## finish2                            3.729e-02  1.254e-01   0.297  0.76623   
-## finish3                            1.192e-01  1.408e-01   0.846  0.39737   
-## finish4                            6.431e-01  4.670e-01   1.377  0.16847   
-## finish5                                   NA         NA      NA       NA   
-## B_match_weightclass_rank2          1.849e-01  3.424e-01   0.540  0.58919   
-## R_match_weightclass_rank2         -2.096e+00  7.428e-01  -2.822  0.00477 **
-## R_Women.s.Flyweight_rank2          4.716e-01  5.769e-01   0.817  0.41365   
-## B_Women.s.Flyweight_rank2          5.431e-01  6.037e-01   0.900  0.36829   
-## R_Women.s.Strawweight_rank2        5.372e-01  5.098e-01   1.054  0.29204   
-## B_Women.s.Strawweight_rank2        2.023e-01  4.859e-01   0.416  0.67715   
-## R_Women.s.Bantamweight_rank2       5.998e-01  5.304e-01   1.131  0.25814   
-## B_Women.s.Bantamweight_rank2       1.985e-01  4.880e-01   0.407  0.68416   
-## R_Women.s.Featherweight_rank2     -1.553e-01  1.257e+00  -0.124  0.90165   
-## B_Women.s.Featherweight_rank2             NA         NA      NA       NA   
-## R_Heavyweight_rank2                2.892e-01  5.952e-01   0.486  0.62706   
-## B_Heavyweight_rank2               -3.934e-01  5.885e-01  -0.668  0.50386   
-## R_Light.Heavyweight_rank2          8.951e-01  5.347e-01   1.674  0.09411 . 
-## B_Light.Heavyweight_rank2         -7.759e-01  5.387e-01  -1.440  0.14975   
-## R_Middleweight_rank2               5.636e-01  4.932e-01   1.143  0.25317   
-## B_Middleweight_rank2              -3.171e-01  4.939e-01  -0.642  0.52087   
-## R_Welterweight_rank2               1.731e-01  4.836e-01   0.358  0.72040   
-## B_Welterweight_rank2               1.915e-01  4.762e-01   0.402  0.68750   
-## R_Lightweight_rank2                3.193e-01  4.535e-01   0.704  0.48141   
-## B_Lightweight_rank2               -1.871e-02  4.247e-01  -0.044  0.96487   
-## R_Featherweight_rank2              1.328e+00  5.147e-01   2.580  0.00989 **
-## B_Featherweight_rank2             -6.353e-01  5.301e-01  -1.198  0.23074   
-## R_Bantamweight_rank2               9.196e-02  4.919e-01   0.187  0.85170   
-## B_Bantamweight_rank2               1.336e+00  5.203e-01   2.569  0.01021 * 
-## R_Flyweight_rank2                  1.091e+00  5.243e-01   2.082  0.03737 * 
-## B_Flyweight_rank2                 -2.494e-01  4.946e-01  -0.504  0.61410   
-## R_Pound.for.Pound_rank2           -2.556e-01  3.020e-01  -0.846  0.39743   
-## B_Pound.for.Pound_rank2            3.161e-01  4.358e-01   0.725  0.46830   
+##                                     Estimate Std. Error z value Pr(&gt;|z|)    
+## (Intercept)                        3.894e+00  2.969e+00   1.312 0.189641    
+## R_odds                            -2.968e+00  2.259e+00  -1.314 0.188861    
+## B_odds                            -2.384e+00  2.511e+00  -0.949 0.342461    
+## R_ev                              -3.071e+00  1.613e+00  -1.904 0.056870 .  
+## B_ev                               3.635e+00  1.361e+00   2.671 0.007564 ** 
+## title_boutFalse                    7.223e-04  3.270e-01   0.002 0.998238    
+## title_boutTrue                            NA         NA      NA       NA    
+## weight_classCatch.Weight           2.027e-01  4.264e-01   0.475 0.634546    
+## weight_classFeatherweight          1.933e-01  2.007e-01   0.963 0.335470    
+## weight_classFlyweight             -2.833e-01  2.713e-01  -1.044 0.296338    
+## weight_classHeavyweight            1.610e+00  9.231e-01   1.745 0.081065 .  
+## weight_classLight.Heavyweight      5.105e-01  5.843e-01   0.874 0.382287    
+## weight_classLightweight            2.406e-01  2.338e-01   1.029 0.303408    
+## weight_classMiddleweight           2.736e-01  4.410e-01   0.620 0.535061    
+## weight_classWelterweight           2.812e-01  3.306e-01   0.850 0.395142    
+## weight_classWomen.s.Bantamweight  -8.847e-03  3.545e-01  -0.025 0.980091    
+## weight_classWomen.s.Featherweight -7.096e-02  6.324e-01  -0.112 0.910654    
+## weight_classWomen.s.Flyweight     -9.180e-02  2.945e-01  -0.312 0.755217    
+## weight_classWomen.s.Strawweight   -2.540e-01  3.224e-01  -0.788 0.430812    
+## genderMALE                                NA         NA      NA       NA    
+## no_of_rounds4                      4.391e-01  8.402e-01   0.523 0.601236    
+## no_of_rounds5                     -5.760e-02  2.096e-01  -0.275 0.783464    
+## B_current_lose_streak             -1.166e-01  3.985e-01  -0.293 0.769802    
+## B_current_win_streak              -1.339e+00  5.555e-01  -2.410 0.015936 *  
+## B_draw                            -9.151e-01  4.427e-01  -2.067 0.038748 *  
+## B_longest_win_streak               1.566e+00  7.733e-01   2.025 0.042820 *  
+## B_losses                           9.249e-02  8.340e-01   0.111 0.911699    
+## B_total_rounds_fought             -5.834e-01  1.569e+00  -0.372 0.710100    
+## B_total_title_bouts               -4.714e-01  7.403e-01  -0.637 0.524269    
+## B_wins                            -1.508e-02  1.310e+00  -0.012 0.990818    
+## B_Height_cms                       4.504e-02  6.097e-01   0.074 0.941112    
+## B_Reach_cms                       -3.264e-01  1.758e+00  -0.186 0.852668    
+## B_Weight_lbs                      -2.202e+00  9.120e-01  -2.415 0.015744 *  
+## R_current_lose_streak              2.719e-01  4.133e-01   0.658 0.510646    
+## R_current_win_streak               8.788e-01  5.698e-01   1.542 0.123011    
+## R_draw                            -1.310e-01  3.906e-01  -0.335 0.737333    
+## R_longest_win_streak              -9.761e-01  7.114e-01  -1.372 0.170073    
+## R_losses                          -5.319e-01  8.313e-01  -0.640 0.522270    
+## R_total_rounds_fought             -6.567e-01  1.148e+00  -0.572 0.567225    
+## R_total_title_bouts                4.736e-01  5.539e-01   0.855 0.392543    
+## R_wins                             1.385e+00  1.197e+00   1.157 0.247273    
+## R_Height_cms                       6.194e-02  6.300e-01   0.098 0.921681    
+## R_Reach_cms                        1.191e+00  5.585e-01   2.133 0.032889 *  
+## R_Weight_lbs                       1.431e-01  9.122e-01   0.157 0.875371    
+## R_age                             -8.271e-01  3.154e-01  -2.622 0.008730 ** 
+## B_age                              1.046e+00  3.166e-01   3.303 0.000958 ***
+## better_rankBlue                   -4.934e-02  4.111e-01  -0.120 0.904469    
+## better_rankneither                 5.317e-02  1.587e-01   0.335 0.737570    
+## better_rankRed                     1.330e+00  6.459e-01   2.059 0.039455 *  
+## finish_round                       3.432e-02  2.528e-01   0.136 0.892029    
+## r_dec_odds                        -1.681e+00  6.773e-01  -2.482 0.013047 *  
+## b_dec_odds                         4.078e-01  8.236e-01   0.495 0.620472    
+## r_sub_odds                        -2.721e-01  6.143e-01  -0.443 0.657816    
+## b_sub_odds                         4.174e-01  7.693e-01   0.543 0.587407    
+## r_ko_odds                         -2.783e-01  5.472e-01  -0.509 0.611068    
+## b_ko_odds                          8.406e-02  6.059e-01   0.139 0.889664    
+## finish2                           -5.953e-02  1.227e-01  -0.485 0.627460    
+## finish3                            3.044e-02  1.433e-01   0.212 0.831783    
+## finish4                           -1.774e-01  4.824e-01  -0.368 0.713012    
+## finish5                                   NA         NA      NA       NA    
+## B_match_weightclass_rank2          2.571e-01  3.247e-01   0.792 0.428612    
+## R_match_weightclass_rank2         -1.349e+00  6.768e-01  -1.993 0.046251 *  
+## R_Women.s.Flyweight_rank2          5.812e-02  5.487e-01   0.106 0.915649    
+## B_Women.s.Flyweight_rank2          5.036e-01  5.643e-01   0.892 0.372209    
+## R_Women.s.Strawweight_rank2       -4.234e-01  4.979e-01  -0.850 0.395057    
+## B_Women.s.Strawweight_rank2        2.536e-01  4.685e-01   0.541 0.588345    
+## R_Women.s.Bantamweight_rank2       6.649e-03  5.274e-01   0.013 0.989942    
+## B_Women.s.Bantamweight_rank2       1.199e-01  5.014e-01   0.239 0.810919    
+## R_Women.s.Featherweight_rank2     -6.826e-01  1.262e+00  -0.541 0.588530    
+## B_Women.s.Featherweight_rank2     -1.209e+01  1.970e+02  -0.061 0.951041    
+## R_Heavyweight_rank2               -9.057e-02  5.778e-01  -0.157 0.875432    
+## B_Heavyweight_rank2               -9.815e-02  5.871e-01  -0.167 0.867239    
+## R_Light.Heavyweight_rank2          9.131e-01  5.017e-01   1.820 0.068773 .  
+## B_Light.Heavyweight_rank2         -1.044e+00  5.224e-01  -1.999 0.045630 *  
+## R_Middleweight_rank2              -1.310e-01  4.713e-01  -0.278 0.780970    
+## B_Middleweight_rank2              -5.541e-02  4.650e-01  -0.119 0.905139    
+## R_Welterweight_rank2              -3.335e-02  4.859e-01  -0.069 0.945285    
+## B_Welterweight_rank2              -3.819e-01  4.697e-01  -0.813 0.416181    
+## R_Lightweight_rank2               -2.548e-02  4.440e-01  -0.057 0.954230    
+## B_Lightweight_rank2               -7.018e-01  4.390e-01  -1.599 0.109921    
+## R_Featherweight_rank2              4.797e-01  4.650e-01   1.032 0.302237    
+## B_Featherweight_rank2             -4.934e-01  4.673e-01  -1.056 0.291003    
+## R_Bantamweight_rank2              -1.657e-03  4.513e-01  -0.004 0.997070    
+## B_Bantamweight_rank2               6.749e-02  4.976e-01   0.136 0.892112    
+## R_Flyweight_rank2                  7.351e-01  4.937e-01   1.489 0.136471    
+## B_Flyweight_rank2                 -4.898e-01  4.564e-01  -1.073 0.283138    
+## R_Pound.for.Pound_rank2           -3.476e-01  3.105e-01  -1.120 0.262914    
+## B_Pound.for.Pound_rank2            1.274e-01  4.168e-01   0.306 0.759893    
 ## ---
 ## Signif. codes:  0 &#39;***&#39; 0.001 &#39;**&#39; 0.01 &#39;*&#39; 0.05 &#39;.&#39; 0.1 &#39; &#39; 1
 ## 
 ## (Dispersion parameter for binomial family taken to be 1)
 ## 
-##     Null deviance: 4886.0  on 3578  degrees of freedom
-## Residual deviance: 4254.5  on 3495  degrees of freedom
-##   (1444 observations deleted due to missingness)
-## AIC: 4422.5
+##     Null deviance: 4882.6  on 3577  degrees of freedom
+## Residual deviance: 4233.4  on 3493  degrees of freedom
+## AIC: 4403.4
 ## 
-## Number of Fisher Scoring iterations: 4</code></pre>
+## Number of Fisher Scoring iterations: 10</code></pre>
 </div>
 <div id="evaluate-model" class="section level3">
 <h3>Evaluate Model</h3>
@@ -1712,51 +1712,46 @@ summary(glm_model)</code></pre>
 <pre><code>## Loading required package: ggplot2</code></pre>
 <pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
 <pre><code>## Loading required package: lattice</code></pre>
-<pre class="r"><code>pred &lt;- predict(glm_model, ufc_test, type = &quot;response&quot;)</code></pre>
-<pre><code>## Warning in predict.lm(object, newdata, se.fit, scale = 1, type = if (type == :
-## prediction from rank-deficient fit; attr(*, &quot;non-estim&quot;) has doubtful cases</code></pre>
-<pre class="r"><code>cls_reg &lt;- factor(ifelse(pred &gt; 0.5, &quot;Red&quot;, &quot;Blue&quot;), levels = levels(ufc_test$Winner))
-
-keep &lt;- !is.na(pred)
-
-confusionMatrix(cls_reg[keep], ufc_test$Winner[keep], positive = &quot;Red&quot;)</code></pre>
+<pre class="r"><code>pred &lt;- predict(glm_model, ufc_test, type = &quot;response&quot;)
+#cls_reg &lt;- factor(ifelse(pred &gt; 0.5, &quot;Red&quot;, &quot;Blue&quot;), levels = levels(ufc_test$Winner))
+#keep &lt;- !is.na(pred)
+glm.binary &lt;- ifelse(pred &gt;= 0.5, 1, 0)
+summary(pred)</code></pre>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+## 0.06732 0.44585 0.58725 0.58112 0.72433 0.99119</code></pre>
+<pre class="r"><code>confusionMatrix(as.factor(glm.binary), as.factor(ufc_test$redwin1), positive = &quot;1&quot;)</code></pre>
 <pre><code>## Confusion Matrix and Statistics
 ## 
-##             Reference
-## Prediction   Blue Draw No Contest Red
-##   Blue        353    0          0 224
-##   Draw          0    0          0   0
-##   No Contest    0    0          0   0
-##   Red         281    1          1 673
-## 
-## Overall Statistics
-##                                           
-##                Accuracy : 0.6693          
-##                  95% CI : (0.6451, 0.6928)
-##     No Information Rate : 0.5851          
-##     P-Value [Acc &gt; NIR] : 7.731e-12       
-##                                           
-##                   Kappa : 0.3102          
-##                                           
-##  Mcnemar&#39;s Test P-Value : NA              
-## 
-## Statistics by Class:
-## 
-##                      Class: Blue Class: Draw Class: No Contest Class: Red
-## Sensitivity               0.5568   0.0000000         0.0000000     0.7503
-## Specificity               0.7508   1.0000000         1.0000000     0.5550
-## Pos Pred Value            0.6118         NaN               NaN     0.7040
-## Neg Pred Value            0.7061   0.9993477         0.9993477     0.6118
-## Prevalence                0.4136   0.0006523         0.0006523     0.5851
-## Detection Rate            0.2303   0.0000000         0.0000000     0.4390
-## Detection Prevalence      0.3764   0.0000000         0.0000000     0.6236
-## Balanced Accuracy         0.6538   0.5000000         0.5000000     0.6527</code></pre>
+##           Reference
+## Prediction   0   1
+##          0 321 193
+##          1 325 695
+##                                         
+##                Accuracy : 0.6623        
+##                  95% CI : (0.638, 0.686)
+##     No Information Rate : 0.5789        
+##     P-Value [Acc &gt; NIR] : 1.291e-11     
+##                                         
+##                   Kappa : 0.2876        
+##                                         
+##  Mcnemar&#39;s Test P-Value : 8.623e-09     
+##                                         
+##             Sensitivity : 0.7827        
+##             Specificity : 0.4969        
+##          Pos Pred Value : 0.6814        
+##          Neg Pred Value : 0.6245        
+##              Prevalence : 0.5789        
+##          Detection Rate : 0.4531        
+##    Detection Prevalence : 0.6649        
+##       Balanced Accuracy : 0.6398        
+##                                         
+##        &#39;Positive&#39; Class : 1             
+## </code></pre>
 </div>
 </div>
 <div id="exporting-relevant-elements" class="section level2">
 <h2>Exporting Relevant Elements</h2>
-<pre class="r"><code>saveRDS(pred, file = &quot;glm.pred.rds&quot;)
-#saveRDS(logistic, file = &quot;glm.model.rds&quot;)</code></pre>
+<pre class="r"><code>saveRDS(pred, file = &quot;glm.pred.rds&quot;)</code></pre>
 <p>Our business question is whether we can predict which fighter will
 win their next UFC fight using only information known before the fight
 starts. To answer it, we built a logistic regression that estimates the
