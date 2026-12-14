@@ -1631,8 +1631,9 @@ all the models would break.</p>
 categorical variables but not treated as such, so we factorized them.
 For simplicity, we also reformatted the ranked columns to simply display
 whether the fighter was ranked or not. By doing this, we sacrificed
-information about fighters’ exact rankings for those that were
-ranked.</p>
+information about fighters’ exact rankings for those that were ranked.
+We also reformatted the winner column to a binary, where red winning =
+1.</p>
 <p>Lastly, we equalized the scales of all variables to go from 0 to 1.
 This ensured that all variables had an equivalent impact on distance in
 distance-based models like KNN, SVM, and ANN. This does not sacrifice

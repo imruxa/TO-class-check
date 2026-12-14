@@ -37,7 +37,7 @@ We started by removing variables that had nothing to do with predicting which fi
 
 The fighter names and stances column had to be deleted because when a value appeared in the testing data that wasn't in the training the data, all the models would break.
 
-There were also some columns we reformatted. Some columns were categorical variables but not treated as such, so we factorized them. For simplicity, we also reformatted the ranked columns to simply display whether the fighter was ranked or not. By doing this, we sacrificed information about fighters' exact rankings for those that were ranked.
+There were also some columns we reformatted. Some columns were categorical variables but not treated as such, so we factorized them. For simplicity, we also reformatted the ranked columns to simply display whether the fighter was ranked or not. By doing this, we sacrificed information about fighters' exact rankings for those that were ranked. We also reformatted the winner column to a binary, where red winning = 1.
 
 Lastly, we equalized the scales of all variables to go from 0 to 1. This ensured that all variables had an equivalent impact on distance in distance-based models like KNN, SVM, and ANN. This does not sacrifice the the quality of predictions from non-distance based models.
 
@@ -88,6 +88,8 @@ We built a Random Forest model with 500 trees. All numbers are similar to prior 
 After evaluating the models, we exported their predictions as a .rds file to build our 2nd level model.
 
 ## 2nd Level Model
+
+
 
 ### Constructing the Model
 
