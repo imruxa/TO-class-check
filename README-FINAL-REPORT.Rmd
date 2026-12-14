@@ -88,11 +88,16 @@ After evaluating the models, we exported their predictions as a .rds file to bui
 
 ## 2nd Level Model
 
-
+**The code for this section can be found in UFC2ndLevelModel.Rmd.**
 
 ### Constructing the Model
 
+For this model, we combined all predictions into a single dataframe. We also appended the actual fight outcomes to the dataframe. Through a 70/30 train/test split, we made a higher level decision tree model to see if the higher level model can pick the best lower model for the prediction given a set of parameters. 
+
+We made a decision tree model for the purposes of our higher level model.
+
 ### Evaluating the Success
+
 
 
 ## Applying the Model
