@@ -22,4 +22,36 @@ set.seed(12345)
 
 ## Decision Tree Model
 
-This file is dedicated to making and evaluating a first-level decision tree model to predict UFC fights. There will also be a second-level decision tree model, but that will be in UFC2ndLevelModel.Rmd and UFC2ndLevelModel.html.
+```{r}
+ufc_model <- readRDS("scaled_ufc_model.rds")
+
+set.seed(12345)
+train_rows <- sample(1:nrow(ufc_model), 0.7 * nrow(ufc_model))
+ufc_train <- ufc_model[train_rows, ]
+ufc_test  <- ufc_model[-train_rows, ]
+```
+
+## Building Model
+
+```{r}
+library(C50)
+dt.model <- C5.0(as.factor(redwin1) ~. , data = ufc_train, prob = TRUE)
+plot(dt.model)
+```
+
+## Testing Model and Confusion Matrix
+
+```{r}
+dt.pred <- predict(dt.model, ufc_test, type = "prob")[, "1"]
+summary(dt.pred)
+
+dt.binary <- ifelse(dt.pred >= 0.5, 1, 0)
+
+library(caret)
+confusionMatrix(as.factor(dt.binary), as.factor(ufc_test$redwin), positive = "1")
+```
+
+## Exporting Relevant Elements
+```{r}
+saveRDS(dt.pred, file = "dt.pred.rds")
+```

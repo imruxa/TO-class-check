@@ -73,7 +73,9 @@ Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and
 
 ### Decision Tree
 
-- parameters
+**The code for this section can be found in UFCDecisionTree.Rmd.**
+
+Our decision tree model has an accuracy of 66% and a Kappa of 0.28. The sensitivity is 0.8, which is the highest of all models, indicating that this model rarely misses a red win.
 
 ### Random Forest
 

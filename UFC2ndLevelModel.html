@@ -359,13 +359,13 @@ display: none;
 
 <div id="importing-everything" class="section level2">
 <h2>Importing Everything</h2>
-<pre class="r"><code>#dt.pred &lt;- read.rds(&quot;dt.pred.rds&quot;)
+<pre class="r"><code>dt.pred &lt;- readRDS(&quot;dt.pred.rds&quot;)
 ann.pred &lt;- readRDS(&quot;ann.pred.rds&quot;)
 glm.pred &lt;- readRDS(&quot;glm.pred.rds&quot;)
 knn.pred &lt;- readRDS(&quot;knn_prob.rds&quot;)
 rf.pred &lt;- readRDS(&quot;rf.pred.rds&quot;)
 svm.pred &lt;- readRDS(&quot;svm.pred.rds&quot;)
-ufc_model &lt;- readRDS(&quot;ufc_model.rds&quot;)
+ufc_model &lt;- readRDS(&quot;scaled_ufc_model.rds&quot;)
 
 summary(ann.pred)</code></pre>
 <pre><code>##        V1        
@@ -392,11 +392,11 @@ summary(ann.pred)</code></pre>
 <pre class="r"><code>str(knn.pred)</code></pre>
 <pre><code>##  num [1:1534] 0.667 0.667 0.667 0.6 0.667 ...</code></pre>
 <pre class="r"><code>summary(rf.pred)</code></pre>
-<pre><code>## Blue  Red 
-##  560  972</code></pre>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+## 0.08137 0.43679 0.57895 0.57360 0.72460 0.96047</code></pre>
 <pre class="r"><code>str(rf.pred)</code></pre>
-<pre><code>##  Factor w/ 2 levels &quot;Blue&quot;,&quot;Red&quot;: 1 2 2 2 2 1 2 1 2 2 ...
-##  - attr(*, &quot;names&quot;)= chr [1:1532] &quot;4&quot; &quot;7&quot; &quot;11&quot; &quot;13&quot; ...</code></pre>
+<pre><code>##  Named num [1:1534] 0.251 0.627 0.684 0.619 0.89 ...
+##  - attr(*, &quot;names&quot;)= chr [1:1534] &quot;4&quot; &quot;7&quot; &quot;11&quot; &quot;12&quot; ...</code></pre>
 <pre class="r"><code>summary(svm.pred)</code></pre>
 <pre><code>##        V1         
 ##  Min.   :-1.3416  
@@ -410,18 +410,383 @@ summary(ann.pred)</code></pre>
 ##  - attr(*, &quot;dimnames&quot;)=List of 2
 ##   ..$ : chr [1:1534] &quot;4&quot; &quot;7&quot; &quot;11&quot; &quot;12&quot; ...
 ##   ..$ : NULL</code></pre>
+<pre class="r"><code>summary(dt.pred)</code></pre>
+<pre><code>##    Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+##  0.2882  0.4244  0.5452  0.5806  0.7765  0.7765</code></pre>
+<pre class="r"><code>str(dt.pred)</code></pre>
+<pre><code>##  Named num [1:1534] 0.288 0.777 0.777 0.545 0.777 ...
+##  - attr(*, &quot;names&quot;)= chr [1:1534] &quot;4&quot; &quot;7&quot; &quot;11&quot; &quot;12&quot; ...</code></pre>
+</div>
+<div id="preparing-results-layer" class="section level2">
+<h2>Preparing Results Layer</h2>
+<pre class="r"><code>set.seed(12345)
+train_rows &lt;- sample(1:nrow(ufc_model), 0.7 * nrow(ufc_model))
+ufc_train &lt;- ufc_model[train_rows, ]
+ufc_test  &lt;- ufc_model[-train_rows, ]
+
+str(ufc_test)</code></pre>
+<pre><code>## &#39;data.frame&#39;:    1534 obs. of  88 variables:
+##  $ R_odds                           : num  0.73 0.564 0.519 0.607 0.506 ...
+##  $ B_odds                           : num  0.561 0.722 0.749 0.694 0.755 ...
+##  $ R_ev                             : num  0.2102 0.0266 0.0164 0.0534 0.0147 ...
+##  $ B_ev                             : num  0.0233 0.1881 0.2667 0.1043 0.2841 ...
+##  $ title_boutFalse                  : num  1 1 1 1 1 1 1 1 1 1 ...
+##  $ title_boutTrue                   : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classCatch.Weight         : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classFeatherweight        : num  1 0 0 0 0 0 0 1 0 0 ...
+##  $ weight_classFlyweight            : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classHeavyweight          : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classLight.Heavyweight    : num  0 0 1 0 0 1 0 0 1 0 ...
+##  $ weight_classLightweight          : num  0 1 0 0 0 0 0 0 0 0 ...
+##  $ weight_classMiddleweight         : num  0 0 0 0 0 0 1 0 0 0 ...
+##  $ weight_classWelterweight         : num  0 0 0 0 0 0 0 0 0 1 ...
+##  $ weight_classWomen.s.Bantamweight : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classWomen.s.Featherweight: num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classWomen.s.Flyweight    : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ weight_classWomen.s.Strawweight  : num  0 0 0 0 1 0 0 0 0 0 ...
+##  $ genderMALE                       : num  1 1 1 1 0 1 1 1 1 1 ...
+##  $ no_of_rounds4                    : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ no_of_rounds5                    : num  0 0 0 0 0 0 0 1 0 0 ...
+##  $ B_current_lose_streak            : num  0 0.167 0.167 0.167 0.167 ...
+##  $ B_current_win_streak             : num  0.0667 0 0 0 0 ...
+##  $ B_draw                           : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_longest_win_streak             : num  0.0625 0 0.125 0.375 0.0625 ...
+##  $ B_losses                         : num  0 0.0625 0.125 0.1875 0.25 ...
+##  $ B_total_rounds_fought            : num  0.00901 0.00901 0.06306 0.16216 0.1982 ...
+##  $ B_total_title_bouts              : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_wins                           : num  0.0345 0 0.069 0.2414 0.1379 ...
+##  $ B_Height_cms                     : num  0.391 0.391 0.609 0.304 0.261 ...
+##  $ B_Reach_cms                      : num  0.857 0.821 0.881 0.833 0.774 ...
+##  $ B_Weight_lbs                     : num  0.2 0.267 0.6 0.133 0 ...
+##  $ R_current_lose_streak            : num  0.143 0.143 0 0.143 0 ...
+##  $ R_current_win_streak             : num  0 0 0.222 0 0.167 ...
+##  $ R_draw                           : num  0 0 0 0 0 0 0 0 0.5 0 ...
+##  $ R_longest_win_streak             : num  0.167 0.167 0.222 0.278 0.167 ...
+##  $ R_losses                         : num  0.4 0.15 0 0.3 0 0 0.2 0.3 0.5 0.2 ...
+##  $ R_total_rounds_fought            : num  0.34 0.217 0.104 0.434 0.066 ...
+##  $ R_total_title_bouts              : num  0 0 0 0 0 0 0 0.0625 0 0 ...
+##  $ R_wins                           : num  0.3125 0.2188 0.125 0.3438 0.0938 ...
+##  $ R_Height_cms                     : num  0.565 0.652 0.696 0.261 0.174 ...
+##  $ R_Reach_cms                      : num  0.604 0.642 0.792 0.415 0.34 ...
+##  $ R_Weight_lbs                     : num  0.2 0.267 0.6 0.133 0 ...
+##  $ R_age                            : num  0.667 0.37 0.37 0.556 0.444 ...
+##  $ B_age                            : num  0.407 0.63 0.481 0.481 0.481 ...
+##  $ better_rankBlue                  : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ better_rankneither               : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ better_rankRed                   : num  0 0 0 0 0 0 1 1 0 0 ...
+##  $ finish_round                     : num  0 0.5 0.25 0.5 0.5 0 0.5 0 0 0.5 ...
+##  $ r_dec_odds                       : num  0.366 0.239 0.261 0.197 0.113 ...
+##  $ b_dec_odds                       : num  0.189 0.216 0.216 0.135 0.216 ...
+##  $ r_sub_odds                       : num  0.0935 0.2189 0.3732 0.3153 0.1418 ...
+##  $ b_sub_odds                       : num  0.236 0.745 0.527 0.527 0.636 ...
+##  $ r_ko_odds                        : num  0.271 0.331 0.246 0.559 0.746 ...
+##  $ b_ko_odds                        : num  0.0357 0.3714 0.7 0.3 0.7 ...
+##  $ finish2                          : num  0 0 1 0 0 0 0 0 0 0 ...
+##  $ finish3                          : num  0 1 0 1 1 0 1 0 0 1 ...
+##  $ finish4                          : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ finish5                          : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_match_weightclass_rank2        : num  0 0 0 0 0 0 0 1 0 0 ...
+##  $ R_match_weightclass_rank2        : num  0 0 0 0 0 0 1 1 0 0 ...
+##  $ R_Women.s.Flyweight_rank2        : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Women.s.Flyweight_rank2        : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Women.s.Strawweight_rank2      : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Women.s.Strawweight_rank2      : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Women.s.Bantamweight_rank2     : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Women.s.Bantamweight_rank2     : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Women.s.Featherweight_rank2    : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Women.s.Featherweight_rank2    : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Heavyweight_rank2              : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Heavyweight_rank2              : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Light.Heavyweight_rank2        : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Light.Heavyweight_rank2        : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Middleweight_rank2             : num  0 0 0 0 0 0 1 0 0 0 ...
+##  $ B_Middleweight_rank2             : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Welterweight_rank2             : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Welterweight_rank2             : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Lightweight_rank2              : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Lightweight_rank2              : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Featherweight_rank2            : num  0 0 0 0 0 0 0 1 0 0 ...
+##  $ B_Featherweight_rank2            : num  0 0 0 0 0 0 0 1 0 0 ...
+##  $ R_Bantamweight_rank2             : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Bantamweight_rank2             : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Flyweight_rank2                : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Flyweight_rank2                : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ R_Pound.for.Pound_rank2          : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ B_Pound.for.Pound_rank2          : num  0 0 0 0 0 0 0 0 0 0 ...
+##  $ redwin1                          : num  0 0 1 0 1 1 0 0 1 0 ...</code></pre>
+<pre class="r"><code>summary((ufc_test))</code></pre>
+<pre><code>##      R_odds            B_odds            R_ev                B_ev         
+##  Min.   :0.09375   Min.   :0.2985   Min.   :0.0007247   Min.   :0.003307  
+##  1st Qu.:0.57656   1st Qu.:0.6119   1st Qu.:0.0314578   1st Qu.:0.054233  
+##  Median :0.60938   Median :0.6955   Median :0.0565218   Median :0.109524  
+##  Mean   :0.61853   Mean   :0.6747   Mean   :0.0846833   Mean   :0.142399  
+##  3rd Qu.:0.69688   3rd Qu.:0.7209   3rd Qu.:0.1143478   3rd Qu.:0.183730  
+##  Max.   :0.89844   Max.   :0.9851   Max.   :0.7032609   Max.   :0.956349  
+##  title_boutFalse  title_boutTrue    weight_classCatch.Weight
+##  Min.   :0.0000   Min.   :0.00000   Min.   :0.000000        
+##  1st Qu.:1.0000   1st Qu.:0.00000   1st Qu.:0.000000        
+##  Median :1.0000   Median :0.00000   Median :0.000000        
+##  Mean   :0.9557   Mean   :0.04433   Mean   :0.007823        
+##  3rd Qu.:1.0000   3rd Qu.:0.00000   3rd Qu.:0.000000        
+##  Max.   :1.0000   Max.   :1.00000   Max.   :1.000000        
+##  weight_classFeatherweight weight_classFlyweight weight_classHeavyweight
+##  Min.   :0.0000            Min.   :0.00000       Min.   :0.0000         
+##  1st Qu.:0.0000            1st Qu.:0.00000       1st Qu.:0.0000         
+##  Median :0.0000            Median :0.00000       Median :0.0000         
+##  Mean   :0.1278            Mean   :0.05867       Mean   :0.0678         
+##  3rd Qu.:0.0000            3rd Qu.:0.00000       3rd Qu.:0.0000         
+##  Max.   :1.0000            Max.   :1.00000       Max.   :1.0000         
+##  weight_classLight.Heavyweight weight_classLightweight weight_classMiddleweight
+##  Min.   :0.00000               Min.   :0.0000          Min.   :0.0000          
+##  1st Qu.:0.00000               1st Qu.:0.0000          1st Qu.:0.0000          
+##  Median :0.00000               Median :0.0000          Median :0.0000          
+##  Mean   :0.08018               Mean   :0.1728          Mean   :0.1154          
+##  3rd Qu.:0.00000               3rd Qu.:0.0000          3rd Qu.:0.0000          
+##  Max.   :1.00000               Max.   :1.0000          Max.   :1.0000          
+##  weight_classWelterweight weight_classWomen.s.Bantamweight
+##  Min.   :0.0000           Min.   :0.00000                 
+##  1st Qu.:0.0000           1st Qu.:0.00000                 
+##  Median :0.0000           Median :0.00000                 
+##  Mean   :0.1584           Mean   :0.03325                 
+##  3rd Qu.:0.0000           3rd Qu.:0.00000                 
+##  Max.   :1.0000           Max.   :1.00000                 
+##  weight_classWomen.s.Featherweight weight_classWomen.s.Flyweight
+##  Min.   :0.000000                  Min.   :0.00000              
+##  1st Qu.:0.000000                  1st Qu.:0.00000              
+##  Median :0.000000                  Median :0.00000              
+##  Mean   :0.001304                  Mean   :0.03781              
+##  3rd Qu.:0.000000                  3rd Qu.:0.00000              
+##  Max.   :1.000000                  Max.   :1.00000              
+##  weight_classWomen.s.Strawweight   genderMALE     no_of_rounds4     
+##  Min.   :0.00000                 Min.   :0.0000   Min.   :0.000000  
+##  1st Qu.:0.00000                 1st Qu.:1.0000   1st Qu.:0.000000  
+##  Median :0.00000                 Median :1.0000   Median :0.000000  
+##  Mean   :0.04824                 Mean   :0.8794   Mean   :0.003259  
+##  3rd Qu.:0.00000                 3rd Qu.:1.0000   3rd Qu.:0.000000  
+##  Max.   :1.00000                 Max.   :1.0000   Max.   :1.000000  
+##  no_of_rounds5    B_current_lose_streak B_current_win_streak     B_draw        
+##  Min.   :0.0000   Min.   :0.00000       Min.   :0.00000      Min.   :0.000000  
+##  1st Qu.:0.0000   1st Qu.:0.00000       1st Qu.:0.00000      1st Qu.:0.000000  
+##  Median :0.0000   Median :0.00000       Median :0.06667      Median :0.000000  
+##  Mean   :0.1017   Mean   :0.08757       Mean   :0.07197      Mean   :0.009452  
+##  3rd Qu.:0.0000   3rd Qu.:0.16667       3rd Qu.:0.13333      3rd Qu.:0.000000  
+##  Max.   :1.0000   Max.   :0.83333       Max.   :1.00000      Max.   :1.000000  
+##  B_longest_win_streak    B_losses      B_total_rounds_fought
+##  Min.   :0.0000       Min.   :0.0000   Min.   :0.00000      
+##  1st Qu.:0.0625       1st Qu.:0.0000   1st Qu.:0.02703      
+##  Median :0.1250       Median :0.0625   Median :0.08108      
+##  Mean   :0.1328       Mean   :0.1293   Mean   :0.12043      
+##  3rd Qu.:0.1875       3rd Qu.:0.1875   3rd Qu.:0.16216      
+##  Max.   :1.0000       Max.   :0.9375   Max.   :1.00000      
+##  B_total_title_bouts     B_wins         B_Height_cms     B_Reach_cms    
+##  Min.   :0.00000     Min.   :0.00000   Min.   :0.0000   Min.   :0.0000  
+##  1st Qu.:0.00000     1st Qu.:0.03448   1st Qu.:0.3043   1st Qu.:0.8214  
+##  Median :0.00000     Median :0.06897   Median :0.4348   Median :0.8571  
+##  Mean   :0.02047     Mean   :0.12217   Mean   :0.4335   Mean   :0.8538  
+##  3rd Qu.:0.00000     3rd Qu.:0.17241   3rd Qu.:0.5652   3rd Qu.:0.8929  
+##  Max.   :0.86667     Max.   :1.00000   Max.   :1.0000   Max.   :1.0000  
+##   B_Weight_lbs    R_current_lose_streak R_current_win_streak     R_draw       
+##  Min.   :0.0000   Min.   :0.00000       Min.   :0.00000      Min.   :0.00000  
+##  1st Qu.:0.1333   1st Qu.:0.00000       1st Qu.:0.00000      1st Qu.:0.00000  
+##  Median :0.2667   Median :0.00000       Median :0.05556      Median :0.00000  
+##  Mean   :0.3185   Mean   :0.09182       Mean   :0.06392      Mean   :0.01923  
+##  3rd Qu.:0.4667   3rd Qu.:0.14286       3rd Qu.:0.11111      3rd Qu.:0.00000  
+##  Max.   :1.0000   Max.   :1.00000       Max.   :0.83333      Max.   :1.00000  
+##  R_longest_win_streak    R_losses      R_total_rounds_fought
+##  Min.   :0.00000      Min.   :0.0000   Min.   :0.0000       
+##  1st Qu.:0.05556      1st Qu.:0.0500   1st Qu.:0.0566       
+##  Median :0.16667      Median :0.1000   Median :0.1415       
+##  Mean   :0.16210      Mean   :0.1423   Mean   :0.1847       
+##  3rd Qu.:0.22222      3rd Qu.:0.2000   3rd Qu.:0.2642       
+##  Max.   :0.83333      Max.   :0.9000   Max.   :0.9340       
+##  R_total_title_bouts     R_wins        R_Height_cms      R_Reach_cms    
+##  Min.   :0.00000     Min.   :0.0000   Min.   :0.04348   Min.   :0.0000  
+##  1st Qu.:0.00000     1st Qu.:0.0625   1st Qu.:0.30435   1st Qu.:0.4151  
+##  Median :0.00000     Median :0.1250   Median :0.43478   Median :0.5283  
+##  Mean   :0.03862     Mean   :0.1597   Mean   :0.43626   Mean   :0.5241  
+##  3rd Qu.:0.00000     3rd Qu.:0.2500   3rd Qu.:0.56522   3rd Qu.:0.6415  
+##  Max.   :0.81250     Max.   :0.8438   Max.   :1.00000   Max.   :0.9811  
+##   R_Weight_lbs        R_age            B_age        better_rankBlue  
+##  Min.   :0.0000   Min.   :0.0000   Min.   :0.0000   Min.   :0.00000  
+##  1st Qu.:0.1333   1st Qu.:0.3704   1st Qu.:0.2963   1st Qu.:0.00000  
+##  Median :0.2667   Median :0.4815   Median :0.4074   Median :0.00000  
+##  Mean   :0.3206   Mean   :0.4717   Mean   :0.4098   Mean   :0.01108  
+##  3rd Qu.:0.4667   3rd Qu.:0.5833   3rd Qu.:0.5185   3rd Qu.:0.00000  
+##  Max.   :1.0000   Max.   :1.0000   Max.   :1.0000   Max.   :1.00000  
+##  better_rankneither better_rankRed    finish_round      r_dec_odds     
+##  Min.   :0.0000     Min.   :0.0000   Min.   :0.0000   Min.   :0.04049  
+##  1st Qu.:0.0000     1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.21479  
+##  Median :1.0000     Median :0.0000   Median :0.5000   Median :0.24472  
+##  Mean   :0.6063     Mean   :0.3181   Mean   :0.3579   Mean   :0.26705  
+##  3rd Qu.:1.0000     3rd Qu.:1.0000   3rd Qu.:0.5000   3rd Qu.:0.30379  
+##  Max.   :1.0000     Max.   :1.0000   Max.   :1.0000   Max.   :1.00000  
+##    b_dec_odds       r_sub_odds        b_sub_odds        r_ko_odds      
+##  Min.   :0.0000   Min.   :0.00000   Min.   :0.07818   Min.   :0.09068  
+##  1st Qu.:0.1149   1st Qu.:0.07907   1st Qu.:0.13455   1st Qu.:0.19068  
+##  Median :0.1486   Median :0.11283   Median :0.16382   Median :0.22627  
+##  Mean   :0.1729   Mean   :0.13268   Mean   :0.18088   Mean   :0.25257  
+##  3rd Qu.:0.2027   3rd Qu.:0.16475   3rd Qu.:0.20727   3rd Qu.:0.27966  
+##  Max.   :0.8649   Max.   :0.51784   Max.   :1.00000   Max.   :1.00000  
+##    b_ko_odds         finish2          finish3          finish4        
+##  Min.   :0.0200   Min.   :0.0000   Min.   :0.0000   Min.   :0.000000  
+##  1st Qu.:0.1029   1st Qu.:0.0000   1st Qu.:0.0000   1st Qu.:0.000000  
+##  Median :0.1357   Median :0.0000   Median :1.0000   Median :0.000000  
+##  Mean   :0.1642   Mean   :0.1362   Mean   :0.5456   Mean   :0.007171  
+##  3rd Qu.:0.1929   3rd Qu.:0.0000   3rd Qu.:1.0000   3rd Qu.:0.000000  
+##  Max.   :0.7714   Max.   :1.0000   Max.   :1.0000   Max.   :1.000000  
+##     finish5        B_match_weightclass_rank2 R_match_weightclass_rank2
+##  Min.   :0.00000   Min.   :0.0000            Min.   :0.0000           
+##  1st Qu.:0.00000   1st Qu.:0.0000            1st Qu.:0.0000           
+##  Median :0.00000   Median :0.0000            Median :0.0000           
+##  Mean   :0.04563   Mean   :0.2099            Mean   :0.3201           
+##  3rd Qu.:0.00000   3rd Qu.:0.0000            3rd Qu.:1.0000           
+##  Max.   :1.00000   Max.   :1.0000            Max.   :1.0000           
+##  R_Women.s.Flyweight_rank2 B_Women.s.Flyweight_rank2
+##  Min.   :0.00000           Min.   :0.00000          
+##  1st Qu.:0.00000           1st Qu.:0.00000          
+##  Median :0.00000           Median :0.00000          
+##  Mean   :0.01825           Mean   :0.01499          
+##  3rd Qu.:0.00000           3rd Qu.:0.00000          
+##  Max.   :1.00000           Max.   :1.00000          
+##  R_Women.s.Strawweight_rank2 B_Women.s.Strawweight_rank2
+##  Min.   :0.00000             Min.   :0.00000            
+##  1st Qu.:0.00000             1st Qu.:0.00000            
+##  Median :0.00000             Median :0.00000            
+##  Mean   :0.01956             Mean   :0.01108            
+##  3rd Qu.:0.00000             3rd Qu.:0.00000            
+##  Max.   :1.00000             Max.   :1.00000            
+##  R_Women.s.Bantamweight_rank2 B_Women.s.Bantamweight_rank2
+##  Min.   :0.00000              Min.   :0.00000             
+##  1st Qu.:0.00000              1st Qu.:0.00000             
+##  Median :0.00000              Median :0.00000             
+##  Mean   :0.01956              Mean   :0.01565             
+##  3rd Qu.:0.00000              3rd Qu.:0.00000             
+##  Max.   :1.00000              Max.   :1.00000             
+##  R_Women.s.Featherweight_rank2 B_Women.s.Featherweight_rank2
+##  Min.   :0.0000000             Min.   :0                    
+##  1st Qu.:0.0000000             1st Qu.:0                    
+##  Median :0.0000000             Median :0                    
+##  Mean   :0.0006519             Mean   :0                    
+##  3rd Qu.:0.0000000             3rd Qu.:0                    
+##  Max.   :1.0000000             Max.   :0                    
+##  R_Heavyweight_rank2 B_Heavyweight_rank2 R_Light.Heavyweight_rank2
+##  Min.   :0.00000     Min.   :0.00000     Min.   :0.0000           
+##  1st Qu.:0.00000     1st Qu.:0.00000     1st Qu.:0.0000           
+##  Median :0.00000     Median :0.00000     Median :0.0000           
+##  Mean   :0.02999     Mean   :0.02282     Mean   :0.0339           
+##  3rd Qu.:0.00000     3rd Qu.:0.00000     3rd Qu.:0.0000           
+##  Max.   :1.00000     Max.   :1.00000     Max.   :1.0000           
+##  B_Light.Heavyweight_rank2 R_Middleweight_rank2 B_Middleweight_rank2
+##  Min.   :0.00000           Min.   :0.00000      Min.   :0.00000     
+##  1st Qu.:0.00000           1st Qu.:0.00000      1st Qu.:0.00000     
+##  Median :0.00000           Median :0.00000      Median :0.00000     
+##  Mean   :0.02347           Mean   :0.03651      Mean   :0.02608     
+##  3rd Qu.:0.00000           3rd Qu.:0.00000      3rd Qu.:0.00000     
+##  Max.   :1.00000           Max.   :1.00000      Max.   :1.00000     
+##  R_Welterweight_rank2 B_Welterweight_rank2 R_Lightweight_rank2
+##  Min.   :0.00000      Min.   :0.0000       Min.   :0.00000    
+##  1st Qu.:0.00000      1st Qu.:0.0000       1st Qu.:0.00000    
+##  Median :0.00000      Median :0.0000       Median :0.00000    
+##  Mean   :0.03911      Mean   :0.0176       Mean   :0.03911    
+##  3rd Qu.:0.00000      3rd Qu.:0.0000       3rd Qu.:0.00000    
+##  Max.   :1.00000      Max.   :1.0000       Max.   :1.00000    
+##  B_Lightweight_rank2 R_Featherweight_rank2 B_Featherweight_rank2
+##  Min.   :0.00000     Min.   :0.00000       Min.   :0.00000      
+##  1st Qu.:0.00000     1st Qu.:0.00000       1st Qu.:0.00000      
+##  Median :0.00000     Median :0.00000       Median :0.00000      
+##  Mean   :0.02608     Mean   :0.04042       Mean   :0.02738      
+##  3rd Qu.:0.00000     3rd Qu.:0.00000       3rd Qu.:0.00000      
+##  Max.   :1.00000     Max.   :1.00000       Max.   :1.00000      
+##  R_Bantamweight_rank2 B_Bantamweight_rank2 R_Flyweight_rank2 B_Flyweight_rank2
+##  Min.   :0.00000      Min.   :0.00000      Min.   :0.00000   Min.   :0.00000  
+##  1st Qu.:0.00000      1st Qu.:0.00000      1st Qu.:0.00000   1st Qu.:0.00000  
+##  Median :0.00000      Median :0.00000      Median :0.00000   Median :0.00000  
+##  Mean   :0.02999      Mean   :0.02151      Mean   :0.03194   Mean   :0.02412  
+##  3rd Qu.:0.00000      3rd Qu.:0.00000      3rd Qu.:0.00000   3rd Qu.:0.00000  
+##  Max.   :1.00000      Max.   :1.00000      Max.   :1.00000   Max.   :1.00000  
+##  R_Pound.for.Pound_rank2 B_Pound.for.Pound_rank2    redwin1      
+##  Min.   :0.00000         Min.   :0.00000         Min.   :0.0000  
+##  1st Qu.:0.00000         1st Qu.:0.00000         1st Qu.:0.0000  
+##  Median :0.00000         Median :0.00000         Median :1.0000  
+##  Mean   :0.04172         Mean   :0.01434         Mean   :0.5789  
+##  3rd Qu.:0.00000         3rd Qu.:0.00000         3rd Qu.:1.0000  
+##  Max.   :1.00000         Max.   :1.00000         Max.   :1.0000</code></pre>
 </div>
 <div id="building-dataframe" class="section level2">
 <h2>Building Dataframe</h2>
-<pre class="r"><code># combine &lt;- data.frame(
-#   ann = c(ann.pred),
-# #  dt = c(dt.pred),
-#   glm = c(glm.pred),
-#   knn = c(knn.pred),
-#   rf = c(rf.pred),
-#   svm = c(svm.pred),
-#   results = c(as.factor(ufc_model$WinnerRed))
-# )</code></pre>
+<pre class="r"><code>combine &lt;- data.frame(
+  ann = c(ann.pred),
+  dt = c(dt.pred),
+  glm = c(glm.pred),
+  knn = c(knn.pred),
+  rf = c(rf.pred),
+  svm = c(svm.pred),
+  redwin = c(ufc_test$redwin)
+)
+str(combine)</code></pre>
+<pre><code>## &#39;data.frame&#39;:    1534 obs. of  7 variables:
+##  $ ann   : num  6.12e-01 4.57e-01 1.00 5.85e-29 6.83e-01 ...
+##  $ dt    : num  0.288 0.777 0.777 0.545 0.777 ...
+##  $ glm   : num  0.335 0.826 0.836 0.676 0.847 ...
+##  $ knn   : num  0.667 0.667 0.667 0.6 0.667 ...
+##  $ rf    : num  0.251 0.627 0.684 0.619 0.89 ...
+##  $ svm   : num  0.153 1.035 1.016 0.963 0.998 ...
+##  $ redwin: num  0 0 1 0 1 1 0 0 1 0 ...</code></pre>
+</div>
+<div id="splitting-into-test-and-train" class="section level2">
+<h2>Splitting into test and train</h2>
+<p>We will split the combined data frame created above into train and
+test rows with a ratio of 0.7.</p>
+<pre class="r"><code>ratio2 &lt;- 0.7
+train_rows_combine &lt;- sample(1:nrow(combine), ratio2*nrow(combine))
+data_train_combine &lt;- combine[train_rows_combine, ]
+data_test_combine &lt;- combine[-train_rows_combine, ]</code></pre>
+</div>
+<div id="building-dt-model" class="section level2">
+<h2>Building DT Model</h2>
+<pre class="r"><code>library(C50)</code></pre>
+<pre><code>## Warning: package &#39;C50&#39; was built under R version 4.5.3</code></pre>
+<pre class="r"><code>dt.model.combine &lt;- C5.0(as.factor(redwin) ~ ., data = data_train_combine)
+plot(dt.model.combine)</code></pre>
+<p><img role="img" src="data:image/png;base64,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" width="672" /></p>
+</div>
+<div id="confusion-matrix" class="section level2">
+<h2>Confusion Matrix</h2>
+<pre class="r"><code>library(caret)</code></pre>
+<pre><code>## Warning: package &#39;caret&#39; was built under R version 4.5.3</code></pre>
+<pre><code>## Loading required package: ggplot2</code></pre>
+<pre><code>## Warning: package &#39;ggplot2&#39; was built under R version 4.5.3</code></pre>
+<pre><code>## Loading required package: lattice</code></pre>
+<pre class="r"><code>combine.pred &lt;- predict(dt.model.combine, data_test_combine)
+
+confusionMatrix(as.factor(combine.pred), as.factor(data_test_combine$redwin), positive = &quot;1&quot;)</code></pre>
+<pre><code>## Confusion Matrix and Statistics
+## 
+##           Reference
+## Prediction   0   1
+##          0 112  73
+##          1  94 182
+##                                          
+##                Accuracy : 0.6377         
+##                  95% CI : (0.592, 0.6817)
+##     No Information Rate : 0.5531         
+##     P-Value [Acc &gt; NIR] : 0.0001389      
+##                                          
+##                   Kappa : 0.26           
+##                                          
+##  Mcnemar&#39;s Test P-Value : 0.1217074      
+##                                          
+##             Sensitivity : 0.7137         
+##             Specificity : 0.5437         
+##          Pos Pred Value : 0.6594         
+##          Neg Pred Value : 0.6054         
+##              Prevalence : 0.5531         
+##          Detection Rate : 0.3948         
+##    Detection Prevalence : 0.5987         
+##       Balanced Accuracy : 0.6287         
+##                                          
+##        &#39;Positive&#39; Class : 1              
+## </code></pre>
 </div>
 
 

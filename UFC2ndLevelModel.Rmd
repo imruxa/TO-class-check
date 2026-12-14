@@ -12,13 +12,13 @@ knitr::opts_chunk$set(echo = TRUE)
 ## Importing Everything
 
 ```{r}
-#dt.pred <- read.rds("dt.pred.rds")
+dt.pred <- readRDS("dt.pred.rds")
 ann.pred <- readRDS("ann.pred.rds")
 glm.pred <- readRDS("glm.pred.rds")
 knn.pred <- readRDS("knn_prob.rds")
 rf.pred <- readRDS("rf.pred.rds")
 svm.pred <- readRDS("svm.pred.rds")
-ufc_model <- readRDS("ufc_model.rds")
+ufc_model <- readRDS("scaled_ufc_model.rds")
 
 summary(ann.pred)
 str(ann.pred)
@@ -30,21 +30,62 @@ summary(rf.pred)
 str(rf.pred)
 summary(svm.pred)
 str(svm.pred)
+summary(dt.pred)
+str(dt.pred)
+```
 
+## Preparing Results Layer
+
+```{r}
+set.seed(12345)
+train_rows <- sample(1:nrow(ufc_model), 0.7 * nrow(ufc_model))
+ufc_train <- ufc_model[train_rows, ]
+ufc_test  <- ufc_model[-train_rows, ]
+
+str(ufc_test)
+summary((ufc_test))
 ```
 
 ## Building Dataframe
 
 ```{r}
-# combine <- data.frame(
-#   ann = c(ann.pred),
-# #  dt = c(dt.pred),
-#   glm = c(glm.pred),
-#   knn = c(knn.pred),
-#   rf = c(rf.pred),
-#   svm = c(svm.pred),
-#   results = c(as.factor(ufc_model$WinnerRed))
-# )
+combine <- data.frame(
+  ann = c(ann.pred),
+  dt = c(dt.pred),
+  glm = c(glm.pred),
+  knn = c(knn.pred),
+  rf = c(rf.pred),
+  svm = c(svm.pred),
+  redwin = c(ufc_test$redwin)
+)
+str(combine)
+```
 
+## Splitting into test and train
+
+We will split the combined data frame created above into train and test rows with a ratio of 0.7.
+
+```{r}
+ratio2 <- 0.7
+train_rows_combine <- sample(1:nrow(combine), ratio2*nrow(combine))
+data_train_combine <- combine[train_rows_combine, ]
+data_test_combine <- combine[-train_rows_combine, ]
+```
+
+## Building DT Model
+
+```{r}
+library(C50)
+dt.model.combine <- C5.0(as.factor(redwin) ~ ., data = data_train_combine)
+plot(dt.model.combine)
+```
+
+## Confusion Matrix
+```{r}
+library(caret)
+
+combine.pred <- predict(dt.model.combine, data_test_combine)
+
+confusionMatrix(as.factor(combine.pred), as.factor(data_test_combine$redwin), positive = "1")
 ```
 
