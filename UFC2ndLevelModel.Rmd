@@ -103,10 +103,12 @@ If you place a winning bet on red, you make $99. If you place a winning bet on b
 
 ```{r}
 library(caret)
-cost_matrix <- matrix(c(99, -100, -100, 165), nrow = 2)
+cost_matrix <- matrix(c(0, 265, 199, 0), nrow = 2)
 cost_matrix
 
 dt.model.combine.cost <- C5.0(as.factor(redwin) ~ ., data = data_train_combine, cost = cost_matrix)
+
+plot(dt.model.combine.cost)
 
 costpred <- predict(dt.model.combine.cost, data_test_combine)
 

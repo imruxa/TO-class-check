@@ -1601,17 +1601,17 @@ report.</p>
 <p><strong>The code for this section can be found in
 UFCDataCleaning.Rmd.</strong></p>
 <p>We used a public dataset from Kaggle that detailed 7177 fights from
-[YEAR] to [YEAR]. This dataset included a lot of information about
-fights, including the fighters, outcome, method of winning, and
-[SOMETHING].</p>
+2010 to 2026. This dataset included a lot of information about fights,
+including the fighters’ prior performance and rank, match outcome,
+method of victory, and odds for both sides.</p>
 <div id="preliminary-insights" class="section level3">
 <h3>Preliminary Insights</h3>
 <p>From our preliminary analysis, we noticed that 58% of all fights were
 won by the red fighter. Though surprising at first, we later learned
-that in UFC, the red color goes to the higher ranked fighter or betting
-favorite. We used this figure as a base to compare against our models.
-If our models had higher percentages, then they were better than simple
-chance. [MAKE LAST SENTENCE BETTER?]</p>
+that in UFC, the red color goes to the higher ranked fighter. We used
+this figure as a base to compare against our models. If our models had
+higher percentages, then they were better than simple chance. [MAKE LAST
+SENTENCE BETTER?]</p>
 </div>
 <div id="data-cleaning" class="section level3">
 <h3>Data Cleaning</h3>
@@ -1716,24 +1716,27 @@ odds and age are also strong predictors.</p>
 </div>
 <div id="the-things-we-exported" class="section level3">
 <h3>The things we exported</h3>
-<p><strong>The code for this section can be found in
-UFC2ndLevelModel.Rmd.</strong></p>
 <p>After evaluating the models, we exported their predictions as a .rds
 file to build our 2nd level model.</p>
 </div>
 </div>
 <div id="nd-level-model" class="section level2">
 <h2>2nd Level Model</h2>
+<p><strong>The code for this section can be found in
+UFC2ndLevelModel.Rmd.</strong></p>
+<div id="constructing-the-model" class="section level3">
+<h3>Constructing the Model</h3>
 <p>For this model, we combined all predictions into a single dataframe.
 We also appended the actual fight outcomes to the dataframe. Through a
 70/30 train/test split, we made a higher level decision tree model to
 see if the higher level model can pick the best lower model for the
 prediction given a set of parameters.</p>
-<div id="constructing-the-model" class="section level3">
-<h3>Constructing the Model</h3>
+<p>We made a decision tree model for the purposes of our higher level
+model.</p>
+<p>Initial success:</p>
 </div>
-<div id="evaluating-the-success" class="section level3">
-<h3>Evaluating the Success</h3>
+<div id="cost-matrix" class="section level3">
+<h3>Cost Matrix</h3>
 </div>
 </div>
 <div id="applying-the-model" class="section level2">
