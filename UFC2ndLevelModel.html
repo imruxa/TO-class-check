@@ -788,6 +788,63 @@ confusionMatrix(as.factor(combine.pred), as.factor(data_test_combine$redwin), po
 ##        &#39;Positive&#39; Class : 1              
 ## </code></pre>
 </div>
+<div id="cost-matrix" class="section level2">
+<h2>Cost Matrix</h2>
+<p>We decided to make a cost matrix based on potential earnings and
+losses of placing a bet. Assuming we place a $100 bet, we lose $100 if
+we’re wrong. To determine the payouts if we’re right, we averaged the
+payout columns for red and blue. These columns include information on
+how much profit you make if you place a bet on them and you’re
+right.</p>
+<pre class="r"><code>info &lt;- read.csv(&quot;ufc-master.csv&quot;)
+summary(info$B_ev)</code></pre>
+<pre><code>##     Min.  1st Qu.   Median     Mean  3rd Qu.     Max.     NA&#39;s 
+##    4.545   66.667  130.000  165.136  215.000 1300.000      239</code></pre>
+<pre class="r"><code>summary(info$R_ev)</code></pre>
+<pre><code>##     Min.  1st Qu.   Median     Mean  3rd Qu.     Max.     NA&#39;s 
+##    4.762   39.216   67.568   98.776  130.000 1100.000      240</code></pre>
+<p>If you place a winning bet on red, you make $99. If you place a
+winning bet on blue, you make $165.</p>
+<pre class="r"><code>library(caret)
+cost_matrix &lt;- matrix(c(99, -100, -100, 165), nrow = 2)
+cost_matrix</code></pre>
+<pre><code>##      [,1] [,2]
+## [1,]   99 -100
+## [2,] -100  165</code></pre>
+<pre class="r"><code>dt.model.combine.cost &lt;- C5.0(as.factor(redwin) ~ ., data = data_train_combine, cost = cost_matrix)</code></pre>
+<pre><code>## Warning: no dimnames were given for the cost matrix; the factor levels will be
+## used</code></pre>
+<pre class="r"><code>costpred &lt;- predict(dt.model.combine.cost, data_test_combine)
+
+confusionMatrix(as.factor(costpred), as.factor(data_test_combine$redwin), positive = &quot;1&quot;)</code></pre>
+<pre><code>## Confusion Matrix and Statistics
+## 
+##           Reference
+## Prediction   0   1
+##          0 112  73
+##          1  94 182
+##                                          
+##                Accuracy : 0.6377         
+##                  95% CI : (0.592, 0.6817)
+##     No Information Rate : 0.5531         
+##     P-Value [Acc &gt; NIR] : 0.0001389      
+##                                          
+##                   Kappa : 0.26           
+##                                          
+##  Mcnemar&#39;s Test P-Value : 0.1217074      
+##                                          
+##             Sensitivity : 0.7137         
+##             Specificity : 0.5437         
+##          Pos Pred Value : 0.6594         
+##          Neg Pred Value : 0.6054         
+##              Prevalence : 0.5531         
+##          Detection Rate : 0.3948         
+##    Detection Prevalence : 0.5987         
+##       Balanced Accuracy : 0.6287         
+##                                          
+##        &#39;Positive&#39; Class : 1              
+## </code></pre>
+</div>
 
 
 

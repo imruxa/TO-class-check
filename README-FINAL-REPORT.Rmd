@@ -97,11 +97,13 @@ For this model, we combined all predictions into a single dataframe. We also app
 
 We made a decision tree model for the purposes of our higher level model.
 
-### Evaluating the Success
+Initial success:
 
+### Cost Matrix
 
 
 ## Applying the Model
+
 - show that just applying the model doesnt work, odds column capures lot of info, etc.
 
 ### Betting Strategy

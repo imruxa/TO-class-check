@@ -89,3 +89,27 @@ combine.pred <- predict(dt.model.combine, data_test_combine)
 confusionMatrix(as.factor(combine.pred), as.factor(data_test_combine$redwin), positive = "1")
 ```
 
+## Cost Matrix
+
+We decided to make a cost matrix based on potential earnings and losses of placing a bet. Assuming we place a $100 bet, we lose $100 if we're wrong. To determine the payouts if we're right, we averaged the payout columns for red and blue. These columns include information on how much profit you make if you place a bet on them and you're right.
+
+```{r}
+info <- read.csv("ufc-master.csv")
+summary(info$B_ev)
+summary(info$R_ev)
+```
+
+If you place a winning bet on red, you make $99. If you place a winning bet on blue, you make $165.
+
+```{r}
+library(caret)
+cost_matrix <- matrix(c(99, -100, -100, 165), nrow = 2)
+cost_matrix
+
+dt.model.combine.cost <- C5.0(as.factor(redwin) ~ ., data = data_train_combine, cost = cost_matrix)
+
+costpred <- predict(dt.model.combine.cost, data_test_combine)
+
+confusionMatrix(as.factor(costpred), as.factor(data_test_combine$redwin), positive = "1")
+```
+
