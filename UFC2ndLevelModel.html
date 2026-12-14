@@ -398,10 +398,18 @@ summary(ann.pred)</code></pre>
 <pre><code>##  Factor w/ 2 levels &quot;Blue&quot;,&quot;Red&quot;: 1 2 2 2 2 1 2 1 2 2 ...
 ##  - attr(*, &quot;names&quot;)= chr [1:1532] &quot;4&quot; &quot;7&quot; &quot;11&quot; &quot;13&quot; ...</code></pre>
 <pre class="r"><code>summary(svm.pred)</code></pre>
-<pre><code>## Blue  Red 
-##  523 1009</code></pre>
+<pre><code>##        V1         
+##  Min.   :-1.3416  
+##  1st Qu.: 0.3197  
+##  Median : 0.8899  
+##  Mean   : 0.6647  
+##  3rd Qu.: 0.9482  
+##  Max.   : 1.2613</code></pre>
 <pre class="r"><code>str(svm.pred)</code></pre>
-<pre><code>##  Factor w/ 2 levels &quot;Blue&quot;,&quot;Red&quot;: 1 2 2 2 2 1 2 1 2 2 ...</code></pre>
+<pre><code>##  num [1:1534, 1] 0.153 1.035 1.016 0.963 0.998 ...
+##  - attr(*, &quot;dimnames&quot;)=List of 2
+##   ..$ : chr [1:1534] &quot;4&quot; &quot;7&quot; &quot;11&quot; &quot;12&quot; ...
+##   ..$ : NULL</code></pre>
 </div>
 <div id="building-dataframe" class="section level2">
 <h2>Building Dataframe</h2>
