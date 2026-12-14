@@ -1652,12 +1652,12 @@ aggregated them all into a 2nd-level model. All models were trained on a
 <p><strong>The code for this section can be found in
 UFCLogisticRegression.Rmd.</strong></p>
 <p>We first built a logistic regression model on the cleaned dataset. It
-had an accuracy of 67% with a Kappa of 0.3102. It’s worth noting that
-when predicting Blue wins, the model has much lower specificity (0.56)
-than when predicting Red wins (0.75) This means that the model struggles
-to see blue wins coming more than red wins. This intuitively makes
-sense, as red fighters tend to be higher ranked, so blue victories are
-normally upsets.</p>
+had an accuracy of 66% with a Kappa of 0.29. It’s worth noting that when
+predicting Blue wins, the model has much lower specificity (0.5) than
+when predicting Red wins (0.78) This means that the model struggles to
+see blue wins coming more than red wins. This intuitively makes sense,
+as red fighters tend to be higher ranked, so blue victories are normally
+upsets.</p>
 </div>
 <div id="knn" class="section level3">
 <h3>KNN</h3>
@@ -1683,21 +1683,23 @@ wins marginally more accurately than the KNN model.</p>
 <p><strong>The code for this section can be found in
 UFCSVM.Rmd.</strong></p>
 <p>Using a vanilladot kernel, we built an SVM model. It has an accuracy
-of 0.66 and a Kappa of 0.28. Its sensitivity and specificity values fall
+of 0.66 and a Kappa of 0.29. Its sensitivity and specificity values fall
 roughly in line with the rest of the models.</p>
 </div>
 <div id="decision-tree" class="section level3">
 <h3>Decision Tree</h3>
-<ul>
-<li>parameters</li>
-</ul>
+<p><strong>The code for this section can be found in
+UFCDecisionTree.Rmd.</strong></p>
+<p>Our decision tree model has an accuracy of 66% and a Kappa of 0.28.
+The sensitivity is 0.8, which is the highest of all models, indicating
+that this model rarely misses a red win.</p>
 </div>
 <div id="random-forest" class="section level3">
 <h3>Random Forest</h3>
 <p><strong>The code for this section can be found in
 UFCRandomForest.Rmd.</strong></p>
 <p>We built a Random Forest model with 500 trees. All numbers are
-similar to prior models. Its accuracy is 66% with a Kappa of 0.29. The
+similar to prior models. Its accuracy is 68% with a Kappa of 0.32. The
 sensitivity is 0.75, and the specificity is 0.54. Interestingly, the
 random forest model tells us that match odds and bet payouts are the
 strongest predictors of who will win a fight. Apart from those, knockout
