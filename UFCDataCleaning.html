@@ -11,7 +11,7 @@
 
 <meta name="author" content="Imran, Adi, Will, Brojananda, Aayush" />
 
-<meta name="date" content="2026-10-25" />
+<meta name="date" content="2026-11-20" />
 
 <title>UFC Predictions</title>
 
@@ -1575,7 +1575,7 @@ border-radius: 0px;
 
 <h1 class="title toc-ignore">UFC Predictions</h1>
 <h4 class="author">Imran, Adi, Will, Brojananda, Aayush</h4>
-<h4 class="date">2026-10-25</h4>
+<h4 class="date">2026-11-20</h4>
 
 </div>
 
@@ -1998,8 +1998,8 @@ ufc_model$B_Pound.for.Pound_rank &lt;- NULL
 
 # Reformatting winner
 
-ufc_model$redwin &lt;- as.factor(ifelse(ufc_model$Winner == &quot;Red&quot;, 1, 0))
-ufc_model$Winner &lt;- NULL
+ufc_model$redwin &lt;- as.factor(ifelse(ufc_model$Winner == &quot;Red&quot;, 1, 0)) # Make winner binary, so Red = 1 and any other outcome (e.g. Blue) is 0.
+ufc_model$Winner &lt;- NULL # Remove original winner column
 
 # View the newly cleaned dataset
 str(ufc_model)</code></pre>
