@@ -1605,7 +1605,7 @@ fights, including the fighters, outcome, method of winning, and
 [SOMETHING].</p>
 <div id="preliminary-insights" class="section level3">
 <h3>Preliminary Insights</h3>
-<p>From our preliminary analysis, we noticed that 59% of all fights were
+<p>From our preliminary analysis, we noticed that 58% of all fights were
 won by the red fighter. Though surprising at first, we later learned
 that in UFC, the red color goes to the higher ranked fighter or betting
 favorite. We used this figure as a base to compare against our models.
@@ -1624,6 +1624,9 @@ Finally, there were some variables that were redundant in the data, such
 the height difference between fighters. In this example, the exact same
 information would be conveyed to the model via the individual fighters’
 height columns. We deleted the redundant column in these instances.</p>
+<p>The fighter names and stances column had to be deleted because when a
+value appeared in the testing data that wasn’t in the training the data,
+all the models would break.</p>
 <p>There were also some columns we reformatted. Some columns were
 categorical variables but not treated as such, so we factorized them.
 For simplicity, we also reformatted the ranked columns to simply display
@@ -1634,38 +1637,54 @@ ranked.</p>
 This ensured that all variables had an equivalent impact on distance in
 distance-based models like KNN, SVM, and ANN. This does not sacrifice
 the the quality of predictions from non-distance based models.</p>
+<p>After doing this, we exported our dataset to be used in our
+preliminary models.</p>
 </div>
 </div>
 <div id="preliminary-models" class="section level2">
 <h2>Preliminary Models</h2>
-<ul>
-<li>describing the purpose of these</li>
-</ul>
+<p>Once we had our data prepared to train models, we created six
+different 1st level models to predict UFC fight winners. After, we
+aggregated them all into a 2nd-level model. All models were trained on a
+70/30 train/test ratio.</p>
 <div id="logistic-regression" class="section level3">
 <h3>Logistic Regression</h3>
-<ul>
-<li>parameters + most important factors</li>
-</ul>
-<p>You can find the code for our logistic regression model in
-[SOMETHING].rmd.</p>
+<p><strong>The code for this section can be found in
+UFCLogisticRegression.Rmd.</strong></p>
+<p>We first built a logistic regression model on the cleaned dataset. It
+had an accuracy of 67% with a Kappa of 0.3102. It’s worth noting that
+when predicting Blue wins, the model has much lower specificity (0.56)
+than when predicting Red wins (0.75) This means that the model struggles
+to see blue wins coming more than red wins. This intuitively makes
+sense, as red fighters tend to be higher ranked, so blue victories are
+normally upsets.</p>
 </div>
 <div id="knn" class="section level3">
 <h3>KNN</h3>
-<ul>
-<li>parameters</li>
-</ul>
+<p><strong>The code for this section can be found in
+UFCKNN.Rmd.</strong></p>
+<p>Next, we built a KNN model with cluster sizes of 11. Its accuracy was
+61% with a Kappa of 0.18. It has a sensitivity of 0.73 and specificity
+of 0.45. Since the positive class is Red winning, this once again
+indicates that the model can predict red wins more accurately than
+blue.</p>
 </div>
 <div id="ann" class="section level3">
 <h3>ANN</h3>
-<ul>
-<li>parameters, how many layers</li>
-</ul>
+<p><strong>The code for this section can be found in
+UFCANN.Rmd.</strong></p>
+<p>For the sake of our computers, we built our ANN model with only 5
+layers. It has an accuracy of 62% and a Kappa of 0.2.It has a
+sensitivity of 0.7 and specificity of 0.5, so it is able to predict blue
+wins marginally more accurately than the KNN model.</p>
 </div>
 <div id="svm" class="section level3">
 <h3>SVM</h3>
-<ul>
-<li>what kernel? vanilladot?</li>
-</ul>
+<p><strong>The code for this section can be found in
+UFCSVM.Rmd.</strong></p>
+<p>Using a vanilladot kernel, we built an SVM model. It has an accuracy
+of 0.66 and a Kappa of 0.28. Its sensitivity and specificity values fall
+roughly in line with the rest of the models.</p>
 </div>
 <div id="decision-tree" class="section level3">
 <h3>Decision Tree</h3>
@@ -1675,15 +1694,19 @@ the the quality of predictions from non-distance based models.</p>
 </div>
 <div id="random-forest" class="section level3">
 <h3>Random Forest</h3>
-<ul>
-<li>parameters + most important</li>
-</ul>
+<p><strong>The code for this section can be found in
+UFCRandomForest.Rmd.</strong></p>
+<p>We built a Random Forest model with 500 trees. All numbers are
+similar to prior models. Its accuracy is 66% with a Kappa of 0.29. The
+sensitivity is 0.75, and the specificity is 0.54. Interestingly, the
+random forest model tells us that match odds and bet payouts are the
+strongest predictors of who will win a fight. Apart from those, knockout
+odds and age are also strong predictors.</p>
 </div>
 <div id="the-things-we-exported" class="section level3">
 <h3>The things we exported</h3>
-<ul>
-<li>how we exported everything</li>
-</ul>
+<p>After evaluating the models, we exported their predictions as a .rds
+file to build our 2nd level model.</p>
 </div>
 </div>
 <div id="nd-level-model" class="section level2">
