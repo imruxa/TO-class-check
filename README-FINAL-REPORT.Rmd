@@ -68,6 +68,7 @@ For the sake of our computers, we built our ANN model with only 5 layers. It has
 Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and a Kappa of 0.28. Its sensitivity and specificity values fall roughly in line with the rest of the models.
 
 ### Decision Tree
+
 - parameters
 
 ### Random Forest
@@ -75,8 +76,8 @@ Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and
 We built a Random Forest model with 500 trees. All numbers are similar to prior models. Its accuracy is 66% with a Kappa of 0.29. The sensitivity is 0.75, and the specificity is 0.54. Interestingly, the random forest model tells us that match odds and bet payouts are the strongest predictors of who will win a fight. Apart from those, knockout odds and age are also strong predictors.
 
 ### The things we exported
-- how we exported everything
 
+After evaluating the models, we exported their predictions as a .rds file to build our 2nd level model.
 
 ## 2nd Level Model
 
