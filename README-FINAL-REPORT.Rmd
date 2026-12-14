@@ -54,10 +54,14 @@ Once we had our data prepared to train models, we created six different 1st leve
 We first built a logistic regression model on the cleaned dataset. It had an accuracy of 67% with a Kappa of 0.3102. It's worth noting that when predicting Blue wins, the model has much lower specificity (0.56) than when predicting Red wins (0.75) This means that the model struggles to see blue wins coming more than red wins. This intuitively makes sense, as red fighters tend to be higher ranked, so blue victories are normally upsets.
 
 ### KNN
-- parameters
+
+**The code for this section can be found in UFCKNN.Rmd.**
+
+Next, we built a KNN model with cluster sizes of 11. Its accuracy was 61% with a Kappa of 0.18. It has a sensitivity of 0.73 and specificity of 0.45. Since the positive class is Red winning, this once again indicates that the model can predict red wins more accurately than blue.
 
 ### ANN
-- parameters, how many layers
+
+For the sake of our computers, we built our ANN model with only 5 layers. It has an accuracy of 62% and a Kappa of 0.2.It has a sensitivity of 0.7 and specificity of 0.5, so it is able to predict blue wins marginally more accurately than the KNN model.
 
 ### SVM
 - what kernel? vanilladot?
