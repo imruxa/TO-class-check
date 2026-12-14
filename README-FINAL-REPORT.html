@@ -1582,7 +1582,7 @@ border-radius: 0px;
 
 <div id="introduction" class="section level2">
 <h2>Introduction</h2>
-<p>Every year, UFC hosts about 550 fights, and each of these fights have
+<p>Every year, UFC hosts about 550 fights, and each of these fights has
 associated betting markets. On Polymarket alone, the trading volume of
 these markets can range from a couple hundred thousand dollars to a
 couple million. In this project, we aim to develop a model that predicts
@@ -1590,17 +1590,18 @@ UHC fight winners more accurately than these prediction markets. If we
 manage to do this, we stand to make a profit by capitalizing on market
 inefficiencies.</p>
 <p>Our model may also have other uses. For example, UFC themselves may
-find value in using our model to select two fighters that our model
-predict will have a very close match. In theory, this will lead to more
-interesting fights, increasing viewership. However, that is not in the
-scope of this report.</p>
+find value in using our model to select two fighters that it predicts
+will have a very close match, which could increase national engagement
+and buzz around the match. In theory, this will lead to more interesting
+fights, increasing viewership. However, that is not in the scope of this
+report.</p>
 </div>
 <div id="preparation" class="section level2">
 <h2>Preparation</h2>
 <p><strong>The code for this section can be found in
 UFCDataCleaning.Rmd.</strong></p>
-<p>We used a public dataset from Kaggle that detailed [NUMBER] fights
-from [YEAR] to [YEAR]. This dataset included a lot of information about
+<p>We used a public dataset from Kaggle that detailed 7177 fights from
+[YEAR] to [YEAR]. This dataset included a lot of information about
 fights, including the fighters, outcome, method of winning, and
 [SOMETHING].</p>
 <div id="preliminary-insights" class="section level3">
@@ -1632,8 +1633,15 @@ categorical variables but not treated as such, so we factorized them.
 For simplicity, we also reformatted the ranked columns to simply display
 whether the fighter was ranked or not. By doing this, we sacrificed
 information about fighters’ exact rankings for those that were ranked.
-We also reformatted the winner column to a binary, where red winning =
-1.</p>
+However, it makes it easier for our models to distinguish between
+generally more skilled and less skilled fighters; otherwise, unranked
+fighters would just have no rank (NA), which cannot be interpreted in
+making models. We also reformatted the winner column to a binary, where
+red winning = 1 while any other outcome, whether blue winning, draw, or
+no contest = 0. This makes our dataset compatible with making
+predictions and using a confusion matrix to look at True/False
+Positives/Negatives. The number of draws and no contests are also
+negligible, so 0 can simply be treated as blue winning.</p>
 <p>Lastly, we equalized the scales of all variables to go from 0 to 1.
 This ensured that all variables had an equivalent impact on distance in
 distance-based models like KNN, SVM, and ANN. This does not sacrifice
