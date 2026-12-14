@@ -115,3 +115,63 @@ costpred <- predict(dt.model.combine.cost, data_test_combine)
 
 confusionMatrix(as.factor(costpred), as.factor(data_test_combine$redwin), positive = "1")
 ```
+
+Now let us check how much profit we obtain by following these models' predictions to put a $100 bet on every game.
+
+```{r}
+## Betting Profit
+
+```{r}
+profit_for_bets <- function(pred, actual, model_name) {
+  pred <- as.character(pred)
+  actual <- as.character(actual)
+
+  # The outcome is coded 1 for Red and 0 for Blue.
+  pick_red <- pred == "1"
+  actual_red <- actual == "1"
+
+  profit <- ifelse(
+    pick_red & actual_red, 68,
+    ifelse(!pick_red & !actual_red, 130, -100)
+  )
+
+  data.frame(
+    Model = model_name,
+    Pick = ifelse(pick_red, "Red", "Blue"),
+    Actual = ifelse(actual_red, "Red", "Blue"),
+    Profit = profit
+  )
+}
+
+standard_bets <- profit_for_bets(
+  combine.pred,
+  data_test_combine$redwin,
+  "Standard second-level model"
+)
+
+cost_sensitive_bets <- profit_for_bets(
+  costpred,
+  data_test_combine$redwin,
+  "Cost-sensitive second-level model"
+)
+
+all_bets <- rbind(standard_bets, cost_sensitive_bets)
+
+profit_summary <- do.call(
+  rbind,
+  lapply(split(all_bets, all_bets$Model), function(bets) {
+    data.frame(
+      Model = bets$Model[1],
+      Fights = nrow(bets),
+      Red_picks = sum(bets$Pick == "Red"),
+      Blue_picks = sum(bets$Pick == "Blue"),
+      Total_profit = sum(bets$Profit),
+      ROI = sum(bets$Profit) / (100 * nrow(bets))
+    )
+  })
+)
+
+profit_summary$ROI <- scales::percent(profit_summary$ROI, accuracy = 0.1)
+knitr::kable(profit_summary, caption = "Profit from betting $100 on every held-out fight")
+```
+

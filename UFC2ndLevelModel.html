@@ -844,6 +844,101 @@ confusionMatrix(as.factor(costpred), as.factor(data_test_combine$redwin), positi
 ##                                           
 ##        &#39;Positive&#39; Class : 1               
 ## </code></pre>
+<pre class="r"><code>## Betting Profit</code></pre>
+<pre class="r"><code>profit_for_bets &lt;- function(pred, actual, model_name) {
+  pred &lt;- as.character(pred)
+  actual &lt;- as.character(actual)
+
+  # The outcome is coded 1 for Red and 0 for Blue.
+  pick_red &lt;- pred == &quot;1&quot;
+  actual_red &lt;- actual == &quot;1&quot;
+
+  profit &lt;- ifelse(
+    pick_red &amp; actual_red, 68,
+    ifelse(!pick_red &amp; !actual_red, 130, -100)
+  )
+
+  data.frame(
+    Model = model_name,
+    Pick = ifelse(pick_red, &quot;Red&quot;, &quot;Blue&quot;),
+    Actual = ifelse(actual_red, &quot;Red&quot;, &quot;Blue&quot;),
+    Profit = profit
+  )
+}
+
+standard_bets &lt;- profit_for_bets(
+  combine.pred,
+  data_test_combine$redwin,
+  &quot;Standard second-level model&quot;
+)
+
+cost_sensitive_bets &lt;- profit_for_bets(
+  costpred,
+  data_test_combine$redwin,
+  &quot;Cost-sensitive second-level model&quot;
+)
+
+all_bets &lt;- rbind(standard_bets, cost_sensitive_bets)
+
+profit_summary &lt;- do.call(
+  rbind,
+  lapply(split(all_bets, all_bets$Model), function(bets) {
+    data.frame(
+      Model = bets$Model[1],
+      Fights = nrow(bets),
+      Red_picks = sum(bets$Pick == &quot;Red&quot;),
+      Blue_picks = sum(bets$Pick == &quot;Blue&quot;),
+      Total_profit = sum(bets$Profit),
+      ROI = sum(bets$Profit) / (100 * nrow(bets))
+    )
+  })
+)
+
+profit_summary$ROI &lt;- scales::percent(profit_summary$ROI, accuracy = 0.1)
+knitr::kable(profit_summary, caption = &quot;Profit from betting $100 on every held-out fight&quot;)</code></pre>
+<table>
+<caption>Profit from betting $100 on every held-out fight</caption>
+<colgroup>
+<col width="29%" />
+<col width="29%" />
+<col width="6%" />
+<col width="8%" />
+<col width="9%" />
+<col width="11%" />
+<col width="5%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="left"></th>
+<th align="left">Model</th>
+<th align="right">Fights</th>
+<th align="right">Red_picks</th>
+<th align="right">Blue_picks</th>
+<th align="right">Total_profit</th>
+<th align="left">ROI</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Cost-sensitive second-level model</td>
+<td align="left">Cost-sensitive second-level model</td>
+<td align="right">767</td>
+<td align="right">495</td>
+<td align="right">272</td>
+<td align="right">18822</td>
+<td align="left">24.5%</td>
+</tr>
+<tr class="even">
+<td align="left">Standard second-level model</td>
+<td align="left">Standard second-level model</td>
+<td align="right">767</td>
+<td align="right">506</td>
+<td align="right">261</td>
+<td align="right">17486</td>
+<td align="left">22.8%</td>
+</tr>
+</tbody>
+</table>
 </div>
 
 
