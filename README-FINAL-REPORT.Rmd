@@ -61,9 +61,13 @@ Next, we built a KNN model with cluster sizes of 11. Its accuracy was 61% with a
 
 ### ANN
 
+**The code for this section can be found in UFCANN.Rmd.**
+
 For the sake of our computers, we built our ANN model with only 5 layers. It has an accuracy of 62% and a Kappa of 0.2.It has a sensitivity of 0.7 and specificity of 0.5, so it is able to predict blue wins marginally more accurately than the KNN model.
 
 ### SVM
+
+**The code for this section can be found in UFCSVM.Rmd.**
 
 Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and a Kappa of 0.28. Its sensitivity and specificity values fall roughly in line with the rest of the models.
 
@@ -72,6 +76,8 @@ Using a vanilladot kernel, we built an SVM model. It has an accuracy of 0.66 and
 - parameters
 
 ### Random Forest
+
+**The code for this section can be found in UFCRandomForest.Rmd.**
 
 We built a Random Forest model with 500 trees. All numbers are similar to prior models. Its accuracy is 66% with a Kappa of 0.29. The sensitivity is 0.75, and the specificity is 0.54. Interestingly, the random forest model tells us that match odds and bet payouts are the strongest predictors of who will win a fight. Apart from those, knockout odds and age are also strong predictors.
 
